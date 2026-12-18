@@ -110,10 +110,11 @@
 						<configuration><nodeVersion>v24.13.1</nodeVersion></configuration>
 					</execution>
 					<execution>
-						<id>npm-ci</id>
+						<!-- Not "npm ci": it deletes node_modules and fails while "npm run dev" is open. -->
+						<id>npm-install</id>
 						<phase>generate-resources</phase>
 						<goals><goal>npm</goal></goals>
-						<configuration><arguments>ci</arguments></configuration>
+						<configuration><arguments>install --no-audit --no-fund</arguments></configuration>
 					</execution>
 					<execution>
 						<id>web-build</id>
