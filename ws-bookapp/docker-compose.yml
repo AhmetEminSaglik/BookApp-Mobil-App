@@ -4,9 +4,10 @@ services:
   neo4j-db:
     image: neo4j
     container_name: neo4j-db
+    # Only reachable from the server itself, not from the internet.
     ports:
-      - "7474:7474"
-      - "7687:7687"
+      - "127.0.0.1:7474:7474"
+      - "127.0.0.1:7687:7687"
     networks:
       - my-network
     volumes:
@@ -19,19 +20,29 @@ services:
     restart: always
 
   bookapp:
-    image: ahmeteminsaglik/ws-neo4j-bookapp:1.3
-    container_name: ws-neo4j-bookapp
-    ports:
-      - "8082:8080"
+    image: ahmeteminsaglik/ws-bookapp:1.0
+    container_name: ws-bookapp
     environment:
-      - DB_USERNAME=${DB_USERNAME}
-      - DB_PASSWORD=${DB_PASSWORD}
-      - API_KEY=${API_KEY}
-      - JWT_SECRET=${JWT_SECRET}
+      - DB_USERNAME=${DB_USERNAME:?}
+      - DB_PASSWORD=${DB_PASSWORD:?}
+      - API_KEY=${API_KEY:?}
+      - JWT_SECRET=${JWT_SECRET:?}
     networks:
       - my-network
     depends_on:
       - neo4j-db
+    restart: always
+
+  # Serves the page and passes API requests to the backend.
+  frontend:
+    image: ahmeteminsaglik/react-bookapp:1.0
+    container_name: react-bookapp
+    ports:
+      - "8082:80"
+    networks:
+      - my-network
+    depends_on:
+      - bookapp
     restart: always
 
 networks:

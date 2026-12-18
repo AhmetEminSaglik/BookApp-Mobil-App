@@ -143,7 +143,7 @@ On a server, do not use the ```local``` profile. Set these environment variables
 
 <h3>Web page</h3>
 
-The landing page is a React app in ```frontend```. ```mvn package``` tests and builds it and packs it into the backend jar, so it opens at ```/```.
+The landing page is a React app in ```frontend``` with its own Docker image. To build the images, see ```ws-bookapp/docker-push.md``` and ```frontend/docker-push.md```.
 While working on the page, start the backend and run:
 ```
 cd frontend
