@@ -27,6 +27,7 @@ The project was created to make a web service app with Spring Boot, Flutter, and
   * Spring Boot
   * Neo4j
   * Flutter
+  * React
 * External Libraries and APIs
   * RandomUser
   * OpenLibrary
@@ -127,3 +128,21 @@ git clone  https://github.com/AhmetEminSaglik/BookAppDemo.git
     <br>default password: `neo4j`
     
 4-) The project is ready to run.
+
+5-) Set these environment variables before starting the backend (with Docker, put them in ```ws-bookapp/.env```):
+
+| Variable | Used for |
+|---|---|
+| `DB_USERNAME`, `DB_PASSWORD` | Neo4j login |
+| `JWT_SECRET` | Signs login tokens. At least 32 random characters. |
+| `API_KEY` | Maintenance requests only, such as `/data-creation`. Never put it in the mobile app. |
+
+<h3>Web page</h3>
+
+The landing page is a React app in ```web```. ```mvn package``` tests and builds it and packs it into the backend jar, so it opens at ```/```.
+While working on the page, start the backend and run:
+```
+cd web
+npm install
+npm run dev
+```
