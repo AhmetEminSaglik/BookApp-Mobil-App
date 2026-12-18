@@ -38,7 +38,7 @@ services:
     image: ahmeteminsaglik/react-bookapp:1.0
     container_name: react-bookapp
     ports:
-      - "8082:80"
+      - "3100:80"
     networks:
       - my-network
     depends_on:
