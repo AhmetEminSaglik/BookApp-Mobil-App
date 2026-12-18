@@ -1,6 +1,7 @@
 package org.ahmeteminsaglik.bookapp.controller;
 
 import org.ahmeteminsaglik.bookapp.business.abstracts.BookService;
+import org.ahmeteminsaglik.bookapp.config.OwnerOnly;
 import org.ahmeteminsaglik.bookapp.mapper.UserMapper;
 import org.ahmeteminsaglik.bookapp.model.Book;
 import org.ahmeteminsaglik.bookapp.utility.CustomLog;
@@ -65,6 +66,7 @@ public class BookController {
     }
 
     @DeleteMapping("/{bookId}/readby/user/{userId}")
+    @OwnerOnly
     public Result removeUserReadBookConnection(@PathVariable long userId, @PathVariable long bookId) {
         log.info("User removed the book from read");
         service.removeUserReadBookConnection(userId, bookId);
@@ -72,6 +74,7 @@ public class BookController {
     }
 
     @GetMapping("/{userId}/{bookId}")
+    @OwnerOnly
     public ResponseEntity<DataResult<Book>> getBookByUserIdReadBookId(@PathVariable long userId, @PathVariable long bookId) {
         List<Book> booklist = service.getAllReadBooksByUserId(userId);
         Book book = null;// = service.getBookByUserIdReadBookId(userId, bookId);
@@ -103,13 +106,8 @@ public class BookController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new SuccessDataResult<>(book, "Book is saved "));
     }
 
-    public ResponseEntity<DataResult<List<Book>>> saveAllBook(@RequestBody List<Book> list) {
-        list = service.save(list);
-        DataResult result = new SuccessDataResult(list, "BookOL list is saved.");
-        return ResponseEntity.status(HttpStatus.CREATED).body(result);
-    }
-
     @GetMapping("/readby/{userId}")
+    @OwnerOnly
     public DataResult<List<Book>> getAllReadBookByUserId(@PathVariable long userId) {
         DataResult<List<Book>> dataResult = new SuccessDataResult<>(service.getAllReadBooksByUserId(userId), "Read book data is retrived successfuly");
 //        dataResult.getData().forEach(e -> System.out.println(e.getName()));
@@ -127,11 +125,13 @@ public class BookController {
     }
 
     @GetMapping("/recommend/friend/{userId}")
+    @OwnerOnly
     public DataResult<List<Book>> getByMostReadBookFromFollowings(@PathVariable long userId) {
         return new SuccessDataResult<>(service.findByMostReadBookFromFollowings(userId), "Data retrived Successfully");
     }
 
     @PostMapping("{bookId}/readby/user/{userId}/rate/{rate}")
+    @OwnerOnly
     public Result createConnectionUserReadBook(@PathVariable long userId, @PathVariable long bookId, @PathVariable int rate) {
         log.info("User(" + userId + ") read(" + rate + ") Book(" + bookId + ") Connection will be created");
         service.createConnectionUserReadBook(userId, bookId, rate);

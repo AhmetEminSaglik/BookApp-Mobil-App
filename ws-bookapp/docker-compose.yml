@@ -27,6 +27,7 @@ services:
       - DB_USERNAME=${DB_USERNAME}
       - DB_PASSWORD=${DB_PASSWORD}
       - API_KEY=${API_KEY}
+      - JWT_SECRET=${JWT_SECRET}
     networks:
       - my-network
     depends_on:

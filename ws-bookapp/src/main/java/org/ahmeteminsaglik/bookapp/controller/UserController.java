@@ -5,8 +5,11 @@ import org.ahmeteminsaglik.bookapp.business.abstracts.UserService;
 import org.ahmeteminsaglik.bookapp.business.concretes.LoginUser;
 import org.ahmeteminsaglik.bookapp.business.concretes.validation.ValidationLoginInput;
 import org.ahmeteminsaglik.bookapp.business.concretes.validation.ValidationSignUp;
+import org.ahmeteminsaglik.bookapp.config.JwtService;
+import org.ahmeteminsaglik.bookapp.config.OwnerOnly;
 import org.ahmeteminsaglik.bookapp.mapper.UserMapper;
 import org.ahmeteminsaglik.bookapp.model.User;
+import org.ahmeteminsaglik.bookapp.model.dto.LoginResponse;
 import org.ahmeteminsaglik.bookapp.model.dto.UserFriendDTO;
 import org.ahmeteminsaglik.bookapp.utility.CustomLog;
 import org.ahmeteminsaglik.bookapp.utility.exception.ApiRequestException;
@@ -16,6 +19,7 @@ import org.ahmeteminsaglik.bookapp.utility.result.Result;
 import org.ahmeteminsaglik.bookapp.utility.result.SuccessDataResult;
 import org.ahmeteminsaglik.bookapp.utility.result.SuccessResult;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -33,14 +37,16 @@ public class UserController {
     private final ValidationSignUp validationSignUp = new ValidationSignUp();
     private final ValidationLoginInput validationLogin = new ValidationLoginInput();
     private final BookService bookService;
+    private final JwtService jwtService;
 
     @Autowired
     private UserMapper userMapper;
 
     @Autowired
-    public UserController(UserService userService, BookService bookService) {
+    public UserController(UserService userService, BookService bookService, JwtService jwtService) {
         this.userService = userService;
         this.bookService = bookService;
+        this.jwtService = jwtService;
     }
 
     @GetMapping()
@@ -49,6 +55,7 @@ public class UserController {
     }
 
     @GetMapping("/id/{id}")
+    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal")
     public User getUserById(@PathVariable Long id) {
         return userService.findById(id);
     }
@@ -60,13 +67,14 @@ public class UserController {
 
     @PostMapping("/login")
     @ResponseBody
-    public DataResult<User> login(@RequestBody User user) {
+    public DataResult<LoginResponse> login(@RequestBody User user) {
         DataResult<User> dataResult = validationLogin.validate(user);
         if (dataResult.isSuccess()) {
             dataResult = new LoginUser(userService).login(user);
             if (dataResult.isSuccess()) {
-//                System.out.println("Gelen user : " + dataResult.getData().toString());
-                return dataResult;
+                User loggedIn = dataResult.getData();
+                return new SuccessDataResult<>(
+                        new LoginResponse(jwtService.createToken(loggedIn.getId()), loggedIn), dataResult.getMessage());
             }
         }
         throw new ApiRequestException(dataResult.getMessage(), new InvalidUsernameOrPasswordException());
@@ -78,18 +86,16 @@ public class UserController {
         validationSignUp.setUserService(userService);
         Result result = validationSignUp.validate(user);
         if (result.isSuccess()) {
+            user.setId(null); // a client-supplied id would overwrite an existing account
             user = userService.save(user);
             return new SuccessDataResult(user, result.getMessage());
         }
         throw new ApiRequestException(result.getMessage(), new InvalidUsernameOrPasswordException());
     }
 
-    public List<User> saveAll(List<User> userList) {
-        return userService.saveAll(userList);
-    }
-
 
     @GetMapping("/following/{userId}")
+    @OwnerOnly
     public DataResult<List<UserFriendDTO>> getfollowingUserList(@PathVariable long userId) {
         List<User> userList = userService.findAllfollowingUsersByUserId(userId);
         List<UserFriendDTO> userFriendDTOList = userList
@@ -100,6 +106,7 @@ public class UserController {
     }
 
     @GetMapping("/follower/{userId}")
+    @OwnerOnly
     public DataResult<List<UserFriendDTO>> getAllFollowersOfUserId(@PathVariable long userId) {
         List<User> userList = userService.findAllFollowersOfUserId(userId);
         List<UserFriendDTO> userFriendDTOList = userList
@@ -110,18 +117,21 @@ public class UserController {
     }
 
     @PostMapping("/{userId}/follow/{friendUserId}")
+    @OwnerOnly
     public Result createNewConnectionFollowUser(@PathVariable long userId, @PathVariable long friendUserId) {
         userService.createConnectionFollowFriend(userId, friendUserId);
         return new SuccessResult("Connection is created");
     }
 
     @DeleteMapping("/{userId}/following/{followingUserId}")
+    @OwnerOnly
     public Result removeUserfollowingRelationshipUser(@PathVariable long userId, @PathVariable long followingUserId) {
         userService.removeUserfollowingRelationshipUser(userId, followingUserId);
         return new SuccessResult("Relationship is deleted");
     }
 
     @DeleteMapping("/{userId}/follower/{followerUserId}")
+    @OwnerOnly
     public Result removeUserFollowerRelationshipUser(@PathVariable long userId, @PathVariable long followerUserId) {
         userService.removeUserFollowerRelationshipUser(userId, followerUserId);
         log.info("Follower is removed :  " + followerUserId);
@@ -130,6 +140,7 @@ public class UserController {
     }
 
     @GetMapping("/recommend/user/{userId}")
+    @OwnerOnly
     public DataResult<List<UserFriendDTO>> getRecommendedUserList(@PathVariable long userId) {
         List<User> userList = userService.findCommonUsersByFriends(userId);
         List<UserFriendDTO> userDTOList = userList
@@ -142,6 +153,7 @@ public class UserController {
     }
 
     @GetMapping("/recommend/random/user/{userId}")
+    @OwnerOnly
     public DataResult<List<UserFriendDTO>> getRandomRecommendedUserList(@PathVariable long userId) {
         List<User> userList = userService.findCommonUsersByFriends(userId);
         List<User> randomUserList = userService.findRandomUserToRecommend(userId);
@@ -163,11 +175,13 @@ public class UserController {
     }
 
     @PostMapping("/read-book")
+    @OwnerOnly
     public void setConnectionUserReadBook(@RequestParam long userId, @RequestParam long bookId, @RequestParam int rate) {
         bookService.createConnectionUserReadBook(userId, bookId, rate);
     }
 
     @GetMapping("/count/book")
+    @OwnerOnly
     public DataResult<Integer> getUserReadBookCount(@RequestParam long userId) {
         int count = bookService.getUserReadBookCount(userId);
         String msg = "User ID(" + userId + ") book count (" + count + ") is retrieved.";
