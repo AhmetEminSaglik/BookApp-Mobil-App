@@ -13,6 +13,8 @@ public interface UserService {
 
     User findByUserNameAndPassword(String username, String password);
 
+    void encodePlainTextPasswords();
+
     User save(User user);
 
     User findByUsername(String username);

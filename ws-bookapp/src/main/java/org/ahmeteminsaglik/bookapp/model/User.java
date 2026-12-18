@@ -1,5 +1,6 @@
 package org.ahmeteminsaglik.bookapp.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,6 +23,7 @@ public class User {
     private String name;
     private String lastname;
     private String username;
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String password;
     private String gender;
     private int followers;
@@ -35,7 +37,6 @@ public class User {
                 ", name='" + name + '\'' +
                 ", lastname='" + lastname + '\'' +
                 ", username='" + username + '\'' +
-                ", password='" + password + '\'' +
                 ", followers=" + followers +
                 ", imgUrl=" + imgUrl +
                 '}';
