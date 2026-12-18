@@ -4,6 +4,9 @@ const en = {
   title: "Find your next book through the people you follow",
   intro:
     "Keep a list of what you read, rate it, and follow other readers. BookApp looks at their shelves and suggests what is missing from yours.",
+  demo: "Demo Project",
+  demoLine: "A personal project built to show how a Neo4j recommendation system works",
+  demoNote: "This is a personal portfolio project, not a commercial product.",
   play: "Get it on Google Play",
   source: "View source on GitHub",
   screenAlt: "BookApp login screen",
@@ -44,6 +47,9 @@ const tr: typeof en = {
   title: "Sıradaki kitabını takip ettiğin insanlardan bul",
   intro:
     "Okuduklarını listele, puan ver, başka okurları takip et. BookApp onların raflarına bakar ve seninkinde eksik olanı önerir.",
+  demo: "Demo Proje",
+  demoLine: "Neo4j ile öneri sisteminin nasıl çalıştığını göstermek için geliştirilmiş kişisel bir proje",
+  demoNote: "Kişisel portfolyo projesidir, ticari ürün değildir.",
   play: "Google Play'den indir",
   source: "Kaynak kodu GitHub'da gör",
   screenAlt: "BookApp giriş ekranı",

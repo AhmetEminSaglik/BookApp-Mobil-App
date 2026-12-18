@@ -29,7 +29,9 @@ export function App() {
     <>
       <header className="hero">
         <nav>
-          <span className="brand">BookApp</span>
+          <span className="brand">
+            BookApp <span className="badge">{t.demo}</span>
+          </span>
           <div className="langs" role="group" aria-label={t.language}>
             {LANGS.map((code) => (
               <button key={code} type="button" aria-pressed={lang === code} onClick={() => setLang(code)}>
@@ -41,6 +43,7 @@ export function App() {
         <div className="hero-body">
           <div className="hero-text">
             <h1>{t.title}</h1>
+            <p className="demo-line">{t.demoLine}</p>
             <p>{t.intro}</p>
             <div className="actions">
               <a className="button" href={PLAY}>{t.play}</a>
@@ -77,6 +80,7 @@ export function App() {
         </section>
       </main>
       <footer>
+        <p>{t.demoNote}</p>
         <a href={YOUTUBE}>{t.video}</a>
         <a href={GITHUB}>{t.source}</a>
         <a href={BLOODCHECK}>{t.other}</a>
