@@ -129,7 +129,11 @@ git clone  https://github.com/AhmetEminSaglik/BookAppDemo.git
     
 4-) The project is ready to run.
 
-5-) Set these environment variables before starting the backend (with Docker, put them in ```ws-bookapp/.env```):
+5-) To run the backend on your own computer, use the ```local``` profile. It connects to Neo4j on ```localhost:7687``` and needs no other settings if the password is ```neo4jneo4j```:
+* In IntelliJ IDEA open Run > Edit Configurations > Environment variables and add ```SPRING_PROFILES_ACTIVE=local```
+* If your Neo4j password is different, also add ```DB_PASSWORD=your-password```
+
+On a server, do not use the ```local``` profile. Set these environment variables instead (with Docker, put them in ```ws-bookapp/.env```):
 
 | Variable | Used for |
 |---|---|

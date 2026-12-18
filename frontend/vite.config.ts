@@ -5,6 +5,6 @@ export default defineConfig({
   plugins: [react()],
   server: {
     // `npm run dev` with the backend running locally.
-    proxy: { "/public": "http://localhost:8080" },
+    proxy: { "/public": "http://127.0.0.1:8080" },
   },
 });
