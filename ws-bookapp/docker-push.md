@@ -14,11 +14,6 @@ docker push ahmeteminsaglik/ws-bookapp:1.0
 
 ## Sunucuda
 
-`docker-compose.yml` ile aynı klasördeki `.env` dosyasında şunlar olmalı: `DB_USERNAME`, `DB_PASSWORD`, `API_KEY`, `JWT_SECRET` (en az 32 rastgele karakter).
-
-```
-docker compose pull bookapp frontend
-docker compose up -d
-```
+Kurulum adımları ana [README](../README.md) dosyasındaki "Server setup" bölümünde.
 
 Compose dosyasını eskisiyle aynı klasörde tut. Volume adları klasör adından gelir, klasör değişirse veritabanı boş açılır. `neo4j` imajını da çekmemek için servis adlarını yaz, yoksa veritabanı sürümü fark etmeden yükselebilir.
