@@ -2,9 +2,9 @@ package org.ahmeteminsaglik.bookapp.business.concretes;
 
 import org.ahmeteminsaglik.bookapp.OpenLibraryFreeAPIData;
 import org.ahmeteminsaglik.bookapp.business.StaticData;
-import org.ahmeteminsaglik.bookapp.controller.AuthorController;
-import org.ahmeteminsaglik.bookapp.controller.BookController;
-import org.ahmeteminsaglik.bookapp.controller.UserController;
+import org.ahmeteminsaglik.bookapp.business.abstracts.AuthorService;
+import org.ahmeteminsaglik.bookapp.business.abstracts.BookService;
+import org.ahmeteminsaglik.bookapp.business.abstracts.UserService;
 import org.ahmeteminsaglik.bookapp.model.Author;
 import org.ahmeteminsaglik.bookapp.model.Book;
 import org.ahmeteminsaglik.bookapp.model.User;
@@ -20,17 +20,17 @@ import java.util.*;
 public class DataCreation {
     private static final CustomLog log = new CustomLog(DataCreation.class);
     @Autowired
-    BookController bookController;
+    BookService bookService;
     @Autowired
-    UserController userController;
+    UserService userService;
     @Autowired
-    AuthorController authorController;
+    AuthorService authorService;
     OpenLibraryFreeAPIData freeAPIData = new OpenLibraryFreeAPIData();
     private boolean dataIsCreated = false;
     private final Random random = new Random();
 
     public synchronized boolean isDataCreated() {
-        if (dataIsCreated == false && bookController.getAll().getBody().getData().size() == 0) {
+        if (dataIsCreated == false && bookService.findAll().size() == 0) {
             dataIsCreated = true;
 //            isDataCreated();
             new Thread(() -> createData()).start();
@@ -42,7 +42,7 @@ public class DataCreation {
 /*
     @Override
     public void run(String... args) throws Exception {
-        if (bookController.getAll().getBody().getData().size() == 0) {
+        if (bookService.findAll().size() == 0) {
             saveInitilizateData();
         }
     }
@@ -52,7 +52,7 @@ public class DataCreation {
         if (isDataCreated()) {
             freeAPIData.createBookData();
             List<Author> authorList = freeAPIData.getAuthorList();
-            authorList = authorController.saveAll(authorList).getData();
+            authorList = authorService.saveAll(authorList);
 //            System.out.println("saved authorList data: ");
             for (int i = 0; i < authorList.size(); i++) {
 //                System.out.println((i + 1) + "-) Author data : " + authorList.get(i));
@@ -65,9 +65,9 @@ public class DataCreation {
     }
 
     private void fixAllRecordData() {
-        userController.fixUserData();
-        authorController.fixAuthorData();
-        bookController.fixBookData();
+        userService.fixUserData();
+        authorService.fixAuthorData();
+        bookService.fixBookData();
     }
 
     private List<Book> fixUnknowCharsBook(List<Book> bookList) {
@@ -95,11 +95,11 @@ public class DataCreation {
     }
 
     private void processUserData() {
-        if (userController.getAll().isEmpty()) {
-            List<User> userList = userController.saveAll(StaticData.getUserList());
+        if (userService.findAll().isEmpty()) {
+            List<User> userList = userService.saveAll(StaticData.getUserList());
             User[][] arr = StaticData.getRelationArr();
             for (int i = 0; i < arr.length; i++) {
-                userController.createNewConnectionFollowUser(arr[i][0].getId(), arr[i][1].getId());
+                userService.createConnectionFollowFriend(arr[i][0].getId(), arr[i][1].getId());
             }
             userList.forEach(e -> {
 //                System.out.println("user : " + e);
@@ -108,13 +108,13 @@ public class DataCreation {
     }
 
     private void setConnectionUserReadBook() {
-        List<User> userList = userController.getAll();
-        List<Book> bookList = bookController.getAll().getBody().getData();
+        List<User> userList = userService.findAll();
+        List<Book> bookList = bookService.findAll();
         for (int i = 0; i < userList.size(); i++) {
             int totalBookSize = getRandomTotalBookListSize(bookList.size() / 3);
             List<Book> bookListOfUser = getRandomBooks(bookList, totalBookSize);
             for (Book tmp : bookListOfUser) {
-                userController.setConnectionUserReadBook(userList.get(i).getId(), tmp.getId(), random.nextInt(5) + 1);
+                bookService.createConnectionUserReadBook(userList.get(i).getId(), tmp.getId(), random.nextInt(5) + 1);
             }
         }
     }
@@ -146,14 +146,16 @@ public class DataCreation {
         Map<String, List<Book>> map = freeAPIData.getBookListMap();
         for (Map.Entry<String, List<Book>> entry : map.entrySet()) {
             String autorKey = entry.getKey();
-            Author author = authorController.findByKey(autorKey);
+            Author author = authorService.findByKey(autorKey);
             List<Book> bookList = entry.getValue();
 //            bookList.forEach(e -> {
 //                System.out.println(e.getPoint());
 //            });
             bookList = fixUnknowCharsBook(bookList);
-            bookController.saveAllBook(bookList);
-            authorController.setWriteConnection(author, bookList);
+            bookService.save(bookList);
+            for (Book book : bookList) {
+                authorService.setWriteConnection(author.getId(), book.getId());
+            }
         }
     }
 
