@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/login/LoginCubit.dart';
 import 'package:flutter_book_app/enum/EnumLoginState.dart';
-import 'package:flutter_book_app/util/SharedPrefUtils.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:logger/logger.dart';
 
@@ -63,8 +62,13 @@ class _LoginFormState extends State<LoginForm> {
   Color itemForegroundColor = ProductColor.black;
 
   @override
+  void initState() {
+    super.initState();
+    context.read<LoginCubit>().resumeSession(context);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    autoLogin();
     return Padding(
       padding: const EdgeInsets.all(15.0),
       child: SingleChildScrollView(
@@ -126,15 +130,6 @@ class _LoginFormState extends State<LoginForm> {
         return const SizedBox();
       },
     );
-  }
-
-  void autoLogin() async {
-    await SharedPrefUtils.initiliazeSharedPref();
-    String username = SharedPrefUtils.getUsername();
-    String pass = SharedPrefUtils.getPassword();
-    if (username.isNotEmpty && pass.isNotEmpty) {
-      login(username: username, password: pass);
-    }
   }
 
   void manuelLogin({required String username, required String password}) {

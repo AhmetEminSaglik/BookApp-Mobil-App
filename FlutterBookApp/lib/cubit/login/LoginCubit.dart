@@ -21,19 +21,29 @@ class LoginCubit extends Cubit<EnumLoginState> {
     try {
       respEntity = await HttpRequestUser.login(username, password);
     } catch (e) {
-      print("error: $e");
+      log.e("Login failed: $e");
+      emit(EnumLoginState.LoginError);
     }
     if (respEntity != null) {
       if (respEntity.success) {
-        user = UserRepository.parseUser(respEntity.data);
+        user = UserRepository.parseUser(respEntity.data['user']);
         log.i("USER : >>> $user");
-        SharedPrefUtils.setLoginDataUser(user!);
+        await SharedPrefUtils.setLoginDataUser(
+            user!, respEntity.data['token']);
         emit(EnumLoginState.LoginSuccess);
-        _navigatePage(context);
+        if (context.mounted) _navigatePage(context);
       } else {
         emit(EnumLoginState.LoginError);
         log.e("ERROR OCCURED : ${respEntity.message}");
       }
+    }
+  }
+
+  Future<void> resumeSession(BuildContext context) async {
+    await SharedPrefUtils.initiliazeSharedPref();
+    if (SharedPrefUtils.hasValidSession() && context.mounted) {
+      user = SharedPrefUtils.getUser();
+      _navigatePage(context);
     }
   }
 

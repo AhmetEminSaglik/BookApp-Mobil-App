@@ -15,7 +15,6 @@ class UserRepository {
         name: tmp['name'],
         lastname: tmp['lastname'],
         username: tmp['username'],
-        password: tmp['password'],
         gender: tmp['gender'],
         followers: tmp['followers'],
         following: tmp['following'],

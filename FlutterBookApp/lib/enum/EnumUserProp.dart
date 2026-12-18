@@ -3,7 +3,7 @@ enum EnumUserProp {
   NAME(name: "name"),
   LASTNAME(name: "lastname"),
   USERNAME(name: "username"),
-  PASSWORD(name: "password"),
+  TOKEN(name: "token"),
   TOTAL_FOLLOWERS(name: "followers"),
   TOTAL_Following(name: "following"),
   GENDER(name: "gender"),

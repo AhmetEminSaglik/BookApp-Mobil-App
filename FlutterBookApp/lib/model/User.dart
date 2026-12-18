@@ -3,7 +3,6 @@ class User {
   late String _name;
   late String _lastname;
   late String _username;
-  late String _password;
   late String _gender;
   late int _followers;
   late int _following;
@@ -14,7 +13,6 @@ class User {
       required name,
       required lastname,
       required username,
-      required password,
       required gender,
       required followers,
       required following,
@@ -23,7 +21,6 @@ class User {
     _name = name;
     _lastname = lastname;
     _username = username;
-    _password = password;
     _followers = followers;
     _following = following;
     _imgUrl = imgUrl;
@@ -36,7 +33,6 @@ class User {
       name: json["name"] as String,
       lastname: json["lastname"] as String,
       username: json["username"] as String,
-      password: json["password"] as String,
       gender: json["gender"] as String,
       followers: json["followers"] as int,
       following: json["following"] as int,
@@ -50,7 +46,6 @@ class User {
       'name': name,
       'lastname': lastname,
       'username': username,
-      '_password': password,
       '_followers': followers,
       'following': following,
       'imgUrl': imgUrl,
@@ -67,12 +62,6 @@ class User {
 
   set followers(int value) {
     _followers = value;
-  }
-
-  String get password => _password;
-
-  set password(String value) {
-    _password = value;
   }
 
   String get gender => _gender;
@@ -109,6 +98,6 @@ class User {
 
   @override
   String toString() {
-    return 'User{_id: $_id, _name: $_name, _lastname: $_lastname, _username: $_username, _password: $_password, _gender: $_gender, _followers: $_followers, _following: $_following, _imgUrl: $_imgUrl}';
+    return 'User{_id: $_id, _name: $_name, _lastname: $_lastname, _username: $_username, _gender: $_gender, _followers: $_followers, _following: $_following, _imgUrl: $_imgUrl}';
   }
 }
