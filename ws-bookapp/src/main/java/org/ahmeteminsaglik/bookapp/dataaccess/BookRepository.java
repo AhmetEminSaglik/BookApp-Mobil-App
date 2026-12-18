@@ -20,6 +20,12 @@ public interface BookRepository extends Neo4jRepository<Book, Long> {
             "RETURN b")
     Book getBookByUserIdReadBookId(@PathVariable Long userId, @PathVariable Long bookId);
 
+    @Query("MATCH (b:Book) WHERE b.point IS NOT NULL RETURN b ORDER BY b.point DESC, b.totalRead DESC LIMIT $limit")
+    List<Book> findTopRated(int limit);
+
+    @Query("MATCH (b:Book) WHERE b.totalRead IS NOT NULL RETURN b ORDER BY b.totalRead DESC, b.point DESC LIMIT $limit")
+    List<Book> findMostRead(int limit);
+
     @Query("MATCH (b:Book)  RETURN b ORDER BY b.point DESC LIMIT 2 ")
     List<Book> findByHighestPoint();
 

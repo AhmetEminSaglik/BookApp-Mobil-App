@@ -20,6 +20,10 @@ public interface BookService {
 
     List<Book> getAllReadBooksByUserId(long userId);
 
+    List<Book> findTopRated(int limit);
+
+    List<Book> findMostRead(int limit);
+
     List<Book> findByHighestPoint();
 
     List<Book> findByHighestTotalRead();

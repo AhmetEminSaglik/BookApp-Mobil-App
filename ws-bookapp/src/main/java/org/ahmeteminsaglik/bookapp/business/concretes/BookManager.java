@@ -61,6 +61,16 @@ public class BookManager implements BookService {
     }
 
     @Override
+    public List<Book> findTopRated(int limit) {
+        return setAuthorOfBooksByMatching(repo.findTopRated(limit));
+    }
+
+    @Override
+    public List<Book> findMostRead(int limit) {
+        return setAuthorOfBooksByMatching(repo.findMostRead(limit));
+    }
+
+    @Override
     public List<Book> findByHighestPoint() {
         List<Book> bookList = repo.findByHighestPoint();
         bookList = setAuthorOfBooksByMatching(bookList);
