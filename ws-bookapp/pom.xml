@@ -93,13 +93,13 @@
 
 	<build>
 		<plugins>
-			<!-- Tests and builds ../web and packs it into the jar. Skip with -Dskip.npm -->
+			<!-- Tests and builds ../frontend and packs it into the jar. Skip with -Dskip.npm -->
 			<plugin>
 				<groupId>com.github.eirslett</groupId>
 				<artifactId>frontend-maven-plugin</artifactId>
 				<version>2.0.2</version>
 				<configuration>
-					<workingDirectory>../web</workingDirectory>
+					<workingDirectory>../frontend</workingDirectory>
 					<installDirectory>${project.build.directory}/node-install</installDirectory>
 				</configuration>
 				<executions>

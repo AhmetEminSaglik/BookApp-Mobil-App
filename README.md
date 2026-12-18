@@ -139,10 +139,10 @@ git clone  https://github.com/AhmetEminSaglik/BookAppDemo.git
 
 <h3>Web page</h3>
 
-The landing page is a React app in ```web```. ```mvn package``` tests and builds it and packs it into the backend jar, so it opens at ```/```.
+The landing page is a React app in ```frontend```. ```mvn package``` tests and builds it and packs it into the backend jar, so it opens at ```/```.
 While working on the page, start the backend and run:
 ```
-cd web
+cd frontend
 npm install
 npm run dev
 ```
