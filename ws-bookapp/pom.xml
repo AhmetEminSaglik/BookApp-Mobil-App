@@ -93,43 +93,6 @@
 
 	<build>
 		<plugins>
-			<!-- Tests and builds ../frontend and packs it into the jar. Skip with -Dskip.npm -->
-			<plugin>
-				<groupId>com.github.eirslett</groupId>
-				<artifactId>frontend-maven-plugin</artifactId>
-				<version>2.0.2</version>
-				<configuration>
-					<workingDirectory>../frontend</workingDirectory>
-					<installDirectory>${project.build.directory}/node-install</installDirectory>
-				</configuration>
-				<executions>
-					<execution>
-						<id>install-node</id>
-						<phase>generate-resources</phase>
-						<goals><goal>install-node-and-npm</goal></goals>
-						<configuration><nodeVersion>v24.13.1</nodeVersion></configuration>
-					</execution>
-					<execution>
-						<!-- Not "npm ci": it deletes node_modules and fails while "npm run dev" is open. -->
-						<id>npm-install</id>
-						<phase>generate-resources</phase>
-						<goals><goal>npm</goal></goals>
-						<configuration><arguments>install --no-audit --no-fund</arguments></configuration>
-					</execution>
-					<execution>
-						<id>web-build</id>
-						<phase>prepare-package</phase>
-						<goals><goal>npm</goal></goals>
-						<configuration><arguments>run build -- --outDir ${project.build.outputDirectory}/static --emptyOutDir</arguments></configuration>
-					</execution>
-					<execution>
-						<id>web-test</id>
-						<phase>test</phase>
-						<goals><goal>npm</goal></goals>
-						<configuration><arguments>test</arguments></configuration>
-					</execution>
-				</executions>
-			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
