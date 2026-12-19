@@ -5,6 +5,7 @@ import org.ahmeteminsaglik.bookapp.dataaccess.AuthorRepository;
 import org.ahmeteminsaglik.bookapp.dataaccess.BookRepository;
 import org.ahmeteminsaglik.bookapp.model.Book;
 import org.ahmeteminsaglik.bookapp.utility.exception.ApiRequestException;
+import org.ahmeteminsaglik.bookapp.utility.exception.NotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +31,9 @@ public class BookManager implements BookService {
     @Override
     public Book findByName(String name) {
         Book book = repo.findByName(name);
+        if (book == null) {
+            throw new NotFoundException("Book is not found.");
+        }
         book = setAuthorOfBookByMatching(book);
         return book;
     }

@@ -3,6 +3,8 @@ package org.ahmeteminsaglik.bookapp.business;
 import org.ahmeteminsaglik.bookapp.business.concretes.BookManager;
 import org.ahmeteminsaglik.bookapp.dataaccess.BookRepository;
 import org.ahmeteminsaglik.bookapp.utility.exception.ApiRequestException;
+import org.ahmeteminsaglik.bookapp.utility.exception.NotFoundException;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -34,5 +36,10 @@ class BookManagerTests {
         assertThatThrownBy(() -> manager.createConnectionUserReadBook(7, 3, rate))
                 .isInstanceOf(ApiRequestException.class);
         verifyNoInteractions(repo);
+    }
+
+    @Test
+    void missingBookIsReported() {
+        assertThatThrownBy(() -> manager.findByName("nope")).isInstanceOf(NotFoundException.class);
     }
 }

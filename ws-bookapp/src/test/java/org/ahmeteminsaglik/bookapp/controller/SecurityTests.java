@@ -6,6 +6,7 @@ import org.ahmeteminsaglik.bookapp.config.JwtService;
 import org.ahmeteminsaglik.bookapp.model.Author;
 import org.ahmeteminsaglik.bookapp.model.Book;
 import org.ahmeteminsaglik.bookapp.model.User;
+import org.ahmeteminsaglik.bookapp.utility.exception.NotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -148,5 +149,13 @@ class SecurityTests {
                 .andExpect(jsonPath("$.topRated[0].name").value("The Twits"))
                 .andExpect(jsonPath("$.topRated[0].author").value("Roald Dahl"))
                 .andExpect(jsonPath("$.mostRead").isEmpty());
+    }
+
+    @Test
+    void missingBookIsNotFound() throws Exception {
+        when(bookService.findByName("nope")).thenThrow(new NotFoundException("Book is not found."));
+        mvc.perform(get("/books/nope").header("Authorization", bearer(USER)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Book is not found."));
     }
 }
