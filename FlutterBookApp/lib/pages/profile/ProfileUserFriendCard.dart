@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/product/NetworkPicture.dart';
 import 'package:flutter_book_app/model/dto/UserFriendDTO.dart';
 import 'package:flutter_book_app/util/ProductColor.dart';
 import 'package:flutter_book_app/util/ResponsiveDesign.dart';
@@ -84,11 +85,11 @@ class _ProfileUserFriendCardState extends State<ProfileUserFriendCard> {
   ClipRRect getImage() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(100),
-      child: Image.network(
-        userDTO.imgUrl,
+      child: NetworkPicture(
+        url: userDTO.imgUrl,
+        icon: Icons.person,
         width: 50,
         height: 50,
-        fit: BoxFit.fill,
       ),
     );
   }

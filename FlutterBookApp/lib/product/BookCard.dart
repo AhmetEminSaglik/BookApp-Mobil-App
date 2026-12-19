@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/product/NetworkPicture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/model/Recommend.dart';
 import 'package:logger/logger.dart';
@@ -168,9 +169,9 @@ class _BookCardState extends State<BookCard> {
           child: ContainerWithBoxDecoration(
             child: Padding(
               padding: const EdgeInsets.all(10),
-              child: Image.network(
-                widget.recData.data.imgUrl,
-                fit: BoxFit.cover,
+              child: NetworkPicture(
+                url: widget.recData.data.imgUrl,
+                icon: Icons.menu_book,
                 height: imgHeight,
                 width: imgWidth,
               ),
