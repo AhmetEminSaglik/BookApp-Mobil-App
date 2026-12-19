@@ -1,4 +1,9 @@
-version: '3.8'
+# Docker keeps container logs forever by default.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
   neo4j-db:
@@ -18,9 +23,10 @@ services:
     environment:
       - NEO4J_AUTH=${DB_USERNAME}/${DB_PASSWORD}
     restart: always
+    logging: *logging
 
   bookapp:
-    image: ahmeteminsaglik/ws-bookapp:1.0
+    image: ahmeteminsaglik/ws-bookapp:1.1
     container_name: ws-bookapp
     environment:
       - DB_USERNAME=${DB_USERNAME:?}
@@ -32,6 +38,7 @@ services:
     depends_on:
       - neo4j-db
     restart: always
+    logging: *logging
 
   # Serves the page and passes API requests to the backend.
   frontend:
@@ -44,6 +51,7 @@ services:
     depends_on:
       - bookapp
     restart: always
+    logging: *logging
 
 networks:
   my-network:
