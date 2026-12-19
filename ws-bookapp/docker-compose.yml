@@ -42,7 +42,7 @@ services:
 
   # Serves the page and passes API requests to the backend.
   frontend:
-    image: ahmeteminsaglik/react-bookapp:1.0
+    image: ahmeteminsaglik/react-bookapp:1.1
     container_name: react-bookapp
     ports:
       - "3100:80"
