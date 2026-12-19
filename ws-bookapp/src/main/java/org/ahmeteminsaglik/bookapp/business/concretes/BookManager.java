@@ -4,6 +4,7 @@ import org.ahmeteminsaglik.bookapp.business.abstracts.BookService;
 import org.ahmeteminsaglik.bookapp.dataaccess.AuthorRepository;
 import org.ahmeteminsaglik.bookapp.dataaccess.BookRepository;
 import org.ahmeteminsaglik.bookapp.model.Book;
+import org.ahmeteminsaglik.bookapp.utility.exception.ApiRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -86,6 +87,9 @@ public class BookManager implements BookService {
 
     @Override
     public void createConnectionUserReadBook(long userId, long bookId, int rate) {
+        if (rate < 1 || rate > 5) {
+            throw new ApiRequestException("Rating must be from 1 to 5.");
+        }
         repo.createConnectionUserReadBook(userId, bookId, rate);
     }
 

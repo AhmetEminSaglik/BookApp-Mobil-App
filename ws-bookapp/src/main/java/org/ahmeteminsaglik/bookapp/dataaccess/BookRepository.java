@@ -45,8 +45,8 @@ public interface BookRepository extends Neo4jRepository<Book, Long> {
 
     @Query("MATCH (u:User) WHERE ID(u) = $userId " +
             "MATCH (b:Book) WHERE ID(b) = $bookId " +
-            "MERGE (u)-[r:READ{rate:$rate}]->(b) " +
-            "SET r.timestamp = datetime() "
+            "MERGE (u)-[r:READ]->(b) " +
+            "SET r.rate = $rate, r.timestamp = datetime() "
     )
     void createConnectionUserReadBook(long userId, long bookId, int rate);
 
