@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:logger/logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,17 +9,35 @@ import '../model/User.dart';
 
 class SharedPrefUtils {
   static var _sp;
+
+  // The token is kept encrypted on the device, and in memory for the requests.
+  static const _secureStorage = FlutterSecureStorage();
+  static String _token = "";
   static var log = Logger(printer: PrettyPrinter(colors: false));
 
   static Future<void> setLoginDataUser(User user, String token) async {
     await initiliazeSharedPref();
     _addDataToSP(user);
-    await _sp.setString(EnumUserProp.TOKEN.name, token);
+    _token = token;
+    await _secureStorage.write(key: EnumUserProp.TOKEN.name, value: token);
   }
 
   static Future<void> initiliazeSharedPref() async {
-    _sp ??= await SharedPreferences.getInstance(); // if null, create instance
+    if (_sp != null) return;
+    _sp = await SharedPreferences.getInstance();
     await _sp.remove("password"); // older versions stored the password
+    try {
+      _token = await _secureStorage.read(key: EnumUserProp.TOKEN.name) ?? "";
+    } catch (e) {
+      // For example a backup restored on another phone: log in again.
+      log.w("Saved session could not be read: $e");
+    }
+  }
+
+  static Future<void> clearSession() async {
+    _token = "";
+    await _secureStorage.delete(key: EnumUserProp.TOKEN.name);
+    await _sp?.clear();
   }
 
   static void _addDataToSP(User user) {
@@ -50,7 +69,7 @@ class SharedPrefUtils {
   }
 
   static String getToken() {
-    return _sp?.getString(EnumUserProp.TOKEN.name) ?? "";
+    return _token;
   }
 
   /// True when there is a saved token that stays valid for at least a day.

@@ -30,6 +30,6 @@ class _SafeLogoutDrawerItemState extends State<SafeLogoutDrawerItem> {
 
 class SafeLogOut {
   static void clearSharedPref() {
-    SharedPrefUtils.sp.clear();
+    SharedPrefUtils.clearSession();
   }
 }
