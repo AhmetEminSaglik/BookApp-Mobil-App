@@ -29,8 +29,10 @@ public class PublicController {
         PublicBookLists lists = new PublicBookLists(
                 toPublic(bookService.findTopRated(LIST_SIZE)),
                 toPublic(bookService.findMostRead(LIST_SIZE)));
+        // An empty library is about to be filled, so browsers must not keep that answer.
+        boolean empty = lists.topRated().isEmpty() && lists.mostRead().isEmpty();
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
+                .cacheControl(empty ? CacheControl.noStore() : CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic())
                 .body(lists);
     }
 

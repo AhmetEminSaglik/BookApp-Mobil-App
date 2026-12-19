@@ -30,6 +30,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -148,7 +149,15 @@ class SecurityTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.topRated[0].name").value("The Twits"))
                 .andExpect(jsonPath("$.topRated[0].author").value("Roald Dahl"))
-                .andExpect(jsonPath("$.mostRead").isEmpty());
+                .andExpect(jsonPath("$.mostRead").isEmpty())
+                .andExpect(header().string("Cache-Control", "max-age=300, public"));
+    }
+
+    @Test
+    void emptyLibraryIsNotKeptByBrowsers() throws Exception {
+        mvc.perform(get("/public/books"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"));
     }
 
     @Test
