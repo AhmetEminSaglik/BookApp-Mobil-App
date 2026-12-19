@@ -127,6 +127,23 @@ class _LoginFormState extends State<LoginForm> {
         if (state == EnumLoginState.LoginLoading) {
           return const Center(child: CircularProgressIndicator());
         }
+        if (state == EnumLoginState.LoginError) {
+          return Container(
+            margin: const EdgeInsets.only(bottom: 20),
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+                color: ProductColor.white,
+                borderRadius: BorderRadius.circular(10)),
+            child: Text(
+              context.read<LoginCubit>().errorMessage,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 17,
+                  color: ProductColor.red,
+                  fontWeight: FontWeight.bold),
+            ),
+          );
+        }
         return const SizedBox();
       },
     );

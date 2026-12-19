@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/product/NetworkPicture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/model/Recommend.dart';
 import 'package:flutter_book_app/model/dto/UserFriendDTO.dart';
 import 'package:flutter_book_app/product/RecommendUserDesignDecoration.dart';
 import 'package:logger/logger.dart';
 import '../cubit/UserFollowCubit.dart';
+import '../httprequest/ApiClient.dart';
 import '../model/Book.dart';
 import '../model/UserFollowProcessCubitData.dart';
 import '../util/CustomSnackBar.dart';
@@ -158,13 +160,14 @@ class _RecommendUserCardState extends State<RecommendUserCard> {
   }
 
   void followUserBtnAction(UserFriendDTO userFriendDTO) async {
-    await context.read<UserFollowProcessCubit>().followUser(userFriendDTO);
+    await ApiClient.tryAction(
+        () => context.read<UserFollowProcessCubit>().followUser(userFriendDTO));
   }
 
   void unfollowUserBtnAction(UserFriendDTO userFriendDTO) async {
-    await context
-        .read<UserFollowProcessCubit>()
-        .unfollowUser(userFriendDTO);
+    final sent = await ApiClient.tryAction(() =>
+        context.read<UserFollowProcessCubit>().unfollowUser(userFriendDTO));
+    if (!sent || !mounted) return;
     String msg =
         "${userFriendDTO.name} ${userFriendDTO.lastname} is not following anymore.";
     showToastMsg(msg);
@@ -212,10 +215,11 @@ class _RecommendUserCardState extends State<RecommendUserCard> {
           child: RecommendUserDesignDecoration(
             child: ClipRRect(
               borderRadius: BorderRadius.circular(100),
-              child: Image.network(
-                widget.recData.data.imgUrl,
-                fit: BoxFit.fitWidth,
+              child: NetworkPicture(
+                url: widget.recData.data.imgUrl,
+                icon: Icons.person,
                 width: imgWidth,
+                height: imgWidth,
               ),
             ),
           ),

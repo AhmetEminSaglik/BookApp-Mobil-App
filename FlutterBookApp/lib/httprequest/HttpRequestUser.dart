@@ -1,150 +1,56 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
-import 'package:flutter_book_app/model/dto/UserFriendDTO.dart';
-import 'package:flutter_book_app/repo/UserRepository.dart';
-import 'package:flutter_book_app/util/HttpUtil.dart';
-import 'package:flutter_book_app/util/SharedPrefUtils.dart';
-import 'package:http/http.dart' as http;
-import 'package:logger/logger.dart';
-
-import 'BaseHttpRequest.dart';
+import '../model/dto/UserFriendDTO.dart';
+import '../repo/UserRepository.dart';
+import '../util/SharedPrefUtils.dart';
+import 'ApiClient.dart';
 import 'Model/ResponseEntity.dart';
 
 class HttpRequestUser {
-  static const String _classUrl = "/users";
-  static final String _baseUrl = BaseHttpRequestConfig.baseUrl + _classUrl;
-  static var log = Logger(printer: PrettyPrinter(colors: false));
+  static const String _url = "/users";
 
-  static Future<ResponseEntity> login(String username, String password) async {
-    String url = "$_baseUrl/login";
-    log.i("URL : $url");
-    Map<String, dynamic> requestData = {
-      "username": username,
-      "password": password,
-    };
-    var resp = await Dio().post(url,
-        data: requestData, options: Options(headers: HttpUtil.getHeaders()));
-    ResponseEntity respEntity = ResponseEntity.fromJson(resp.data);
-    return respEntity;
-  }
+  static Future<ResponseEntity> login(String username, String password) =>
+      ApiClient.post(
+          "$_url/login", {"username": username, "password": password});
 
-  static Future<List<UserFriendDTO>> getRecommendUserList() async {
-    List<UserFriendDTO> userList = [];
-    Uri url =
-        Uri.parse("$_baseUrl/recommend/user/${SharedPrefUtils.getUserId()}");
-    log.i("URL : $url");
-    var resp = await http.get(headers: HttpUtil.getHeaders(), url);
-    Map<String, dynamic> jsonData = json.decode(resp.body);
-    ResponseEntity respEntity = ResponseEntity.fromJson(jsonData);
-    if (respEntity.success) {
-      userList = UserRepository.parseUserFriendDTOList(respEntity.data);
-    }
-    return userList;
-  }
+  static Future<List<UserFriendDTO>> getRecommendUserList() =>
+      _getList("$_url/recommend/user/${SharedPrefUtils.getUserId()}");
 
-  static Future<List<UserFriendDTO>> getRandomRecommendUserList() async {
-    List<UserFriendDTO> userList = [];
-    Uri url = Uri.parse(
-        "$_baseUrl/recommend/random/user/${SharedPrefUtils.getUserId()}");
-    log.i("URL : $url");
-    var resp = await http.get(headers: HttpUtil.getHeaders(), url);
-    Map<String, dynamic> jsonData = json.decode(resp.body);
-    ResponseEntity respEntity = ResponseEntity.fromJson(jsonData);
-    if (respEntity.success) {
-      userList = UserRepository.parseUserFriendDTOList(respEntity.data);
-    }
-    return userList;
-  }
+  static Future<List<UserFriendDTO>> getRandomRecommendUserList() =>
+      _getList("$_url/recommend/random/user/${SharedPrefUtils.getUserId()}");
+
+  static Future<List<UserFriendDTO>> getFollowingUserList() =>
+      _getList("$_url/following/${SharedPrefUtils.getUserId()}");
+
+  static Future<List<UserFriendDTO>> getFollowerUserList() =>
+      _getList("$_url/follower/${SharedPrefUtils.getUserId()}");
 
   static Future<int> getUserBookCount() async {
-    String url = "$_baseUrl/count/book?userId=${SharedPrefUtils.getUserId()}";
-    log.i("URL : $url");
-    var resp =
-        await Dio().get(url, options: Options(headers: HttpUtil.getHeaders()));
-    ResponseEntity respEntity = ResponseEntity.fromJson(resp.data);
-    return respEntity.data;
-  }
-
-  static Future<List<UserFriendDTO>> getFollowingUserList() async {
-    List<UserFriendDTO> userList = [];
-    Uri url = Uri.parse("$_baseUrl/following/${SharedPrefUtils.getUserId()}");
-    log.i("URL : $url");
-    var resp = await http.get(headers: HttpUtil.getHeaders(), url);
-    Map<String, dynamic> jsonData = json.decode(resp.body);
-    ResponseEntity respEntity = ResponseEntity.fromJson(jsonData);
-    if (respEntity.success) {
-      userList = UserRepository.parseUserFriendDTOList(respEntity.data);
-    }
-    return userList;
-  }
-
-  static Future<List<UserFriendDTO>> getFollowerUserList() async {
-    List<UserFriendDTO> userList = [];
-    Uri url = Uri.parse("$_baseUrl/follower/${SharedPrefUtils.getUserId()}");
-    log.i("URL : $url");
-    var resp = await http.get(headers: HttpUtil.getHeaders(), url);
-    Map<String, dynamic> jsonData = json.decode(resp.body);
-    ResponseEntity respEntity = ResponseEntity.fromJson(jsonData);
-    if (respEntity.success) {
-      userList = UserRepository.parseUserFriendDTOList(respEntity.data);
-    }
-    return userList;
+    final response = await ApiClient.get(
+        "$_url/count/book?userId=${SharedPrefUtils.getUserId()}");
+    return response.data;
   }
 
   static Future<bool> removeFollower(int followerId) async {
-    Uri url = Uri.parse(
-        "$_baseUrl/${SharedPrefUtils.getUserId()}/follower/$followerId");
-    log.i("URL : $url");
-    var resp = await http.delete(headers: HttpUtil.getHeaders(), url);
-    Map<String, dynamic> jsonData = json.decode(resp.body);
-    ResponseEntity respEntity = ResponseEntity.fromJson(jsonData);
-    bool result = false;
-    if (respEntity.success) {
-      result = respEntity.success;
-    }
-    return result;
-  }
-
-  static Future<bool> removeFollowing(int followerId) async {
-    Uri url = Uri.parse(
-        "$_baseUrl/${SharedPrefUtils.getUserId()}/following/$followerId");
-    log.i("URL : $url");
-    var resp = await http.delete(headers: HttpUtil.getHeaders(), url);
-    Map<String, dynamic> jsonData = json.decode(resp.body);
-    ResponseEntity respEntity = ResponseEntity.fromJson(jsonData);
-    bool result = false;
-    if (respEntity.success) {
-      result = respEntity.success;
-    }
-    return result;
+    final response = await ApiClient.delete(
+        "$_url/${SharedPrefUtils.getUserId()}/follower/$followerId");
+    return response.success;
   }
 
   static Future<bool> followUser(int userFriendId) async {
-    Uri url = Uri.parse(
-        "$_baseUrl/${SharedPrefUtils.getUserId()}/follow/$userFriendId");
-    log.i("URL : $url");
-    var resp = await http.post(headers: HttpUtil.getHeaders(), url);
-    Map<String, dynamic> jsonData = json.decode(resp.body);
-    ResponseEntity respEntity = ResponseEntity.fromJson(jsonData);
-    bool result = false;
-    if (respEntity.success) {
-      result = respEntity.success;
-    }
-    return result;
+    final response = await ApiClient.post(
+        "$_url/${SharedPrefUtils.getUserId()}/follow/$userFriendId");
+    return response.success;
   }
 
   static Future<bool> unfollowUser(int userFriendId) async {
-    Uri url = Uri.parse(
-        "$_baseUrl/${SharedPrefUtils.getUserId()}/following/$userFriendId");
-    log.i("URL : $url");
-    var resp = await http.delete(headers: HttpUtil.getHeaders(), url);
-    Map<String, dynamic> jsonData = json.decode(resp.body);
-    ResponseEntity respEntity = ResponseEntity.fromJson(jsonData);
-    bool result = false;
-    if (respEntity.success) {
-      result = respEntity.success;
-    }
-    return result;
+    final response = await ApiClient.delete(
+        "$_url/${SharedPrefUtils.getUserId()}/following/$userFriendId");
+    return response.success;
+  }
+
+  static Future<List<UserFriendDTO>> _getList(String path) async {
+    final response = await ApiClient.get(path);
+    return response.success
+        ? UserRepository.parseUserFriendDTOList(response.data)
+        : [];
   }
 }

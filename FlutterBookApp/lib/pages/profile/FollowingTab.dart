@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/FollowingRemoveCubit.dart';
 import 'package:flutter_book_app/model/dto/UserFriendDTO.dart';
 import 'package:flutter_book_app/pages/profile/ProfileUserFriendCard.dart';
+import '../../httprequest/ApiClient.dart';
 import '../../httprequest/HttpRequestUser.dart';
 import '../../util/CustomSnackBar.dart';
 import '../../util/ProductColor.dart';
@@ -76,8 +77,11 @@ class _FollowingTabState extends State<FollowingTab> {
   }
 
   void removeFollowing(UserFriendDTO userFriendDTO) async {
-    print("removeFollower function calisti");
-    bool result = await HttpRequestUser.removeFollowing(userFriendDTO.id);
+    bool result = false;
+    final sent = await ApiClient.tryAction(() async {
+      result = await HttpRequestUser.unfollowUser(userFriendDTO.id);
+    });
+    if (!sent || !mounted) return;
     String msg = "";
     if (result) {
       msg =

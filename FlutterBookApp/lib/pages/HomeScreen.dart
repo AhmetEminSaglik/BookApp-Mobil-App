@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/httprequest/ApiClient.dart';
 import 'package:flutter_book_app/pages/MyReadBookScreen.dart';
 import 'package:flutter_book_app/pages/profile/ProfilScreen.dart';
 import 'package:flutter_book_app/pages/RecommendScreen.dart';
 import 'package:flutter_book_app/util/ProductColor.dart';
-import 'package:flutter_book_app/util/SafeLogoutDrawerItem.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: currentIndex,
         onTap: (index) => setState(() {
           if (index == screens.length) {
-            _logout(context);
+            ApiClient.logout();
           } else {
             currentIndex = index;
           }
@@ -61,9 +61,4 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-}
-
-void _logout(BuildContext context) {
-  SafeLogOut.clearSharedPref();
-  Navigator.of(context).popUntil((route) => route.isFirst);
 }

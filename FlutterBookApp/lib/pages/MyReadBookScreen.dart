@@ -3,7 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/MyBookReadScreenCubit.dart';
 import 'package:flutter_book_app/model/Recommend.dart';
 import 'package:flutter_book_app/product/BookCard.dart';
+import 'package:flutter_book_app/product/LoadError.dart';
 import 'package:logger/logger.dart';
+import '../httprequest/ApiClient.dart';
 import '../httprequest/HttpRequestBook.dart';
 import '../model/Book.dart';
 import '../util/ProductColor.dart';
@@ -20,21 +22,23 @@ class _MyReadBookScreenState extends State<MyReadBookScreen> {
   List<Book> bookList = [];
   late List<Book> readBookList;
   bool isLoading = true;
+  String? error;
 
   Future<void> _retrieveReadBookData() async {
     log.i("Read book data is retrieved");
     context.read<MyReadBookScreenCubit>().resetUpdateValue();
-    await _retrieveReadBookList();
+    try {
+      bookList = await HttpRequestBook.getReadBookList();
+      error = null;
+    } on ApiException catch (e) {
+      error = e.message;
+    }
 
     if (mounted) {
       setState(() {
         isLoading = false;
       });
     }
-  }
-
-  _retrieveReadBookList() async {
-    bookList = await HttpRequestBook.getReadBookList();
   }
 
   @override
@@ -55,8 +59,10 @@ class _MyReadBookScreenState extends State<MyReadBookScreen> {
               _retrieveReadBookData();
               // context.read<MyReadBookScreenCubit>().resetUpdateValue();
             }
-            return state
+            return state || isLoading
                 ? const Center(child: CircularProgressIndicator())
+                : error != null
+                ? LoadError(message: error!, onRetry: _retrieveReadBookData)
                 : ListView(children: [
                     Padding(
                       padding: const EdgeInsets.only(

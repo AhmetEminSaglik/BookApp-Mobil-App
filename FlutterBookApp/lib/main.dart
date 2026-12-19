@@ -7,6 +7,7 @@ import 'package:flutter_book_app/cubit/MyBookReadScreenCubit.dart';
 import 'package:flutter_book_app/cubit/UserBookActionCubit.dart';
 import 'package:flutter_book_app/cubit/login/LoginCubit.dart';
 import 'package:flutter_book_app/cubit/recommendedbook/BookCubit.dart';
+import 'package:flutter_book_app/httprequest/ApiClient.dart';
 import 'package:flutter_book_app/pages/LoginScreen.dart';
 import 'package:flutter_book_app/util/ResponsiveDesign.dart';
 
@@ -36,6 +37,8 @@ class MyApp extends StatelessWidget {
           BlocProvider(create: (context) => ConnectionsValueCubit()),
         ],
         child: MaterialApp(
+          navigatorKey: ApiClient.navigatorKey,
+          scaffoldMessengerKey: ApiClient.messengerKey,
           theme: ThemeData(fontFamily: 'Lato'),
           debugShowCheckedModeBanner: false,
           home: const LoginScreen(),

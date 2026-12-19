@@ -1,6 +1,9 @@
 // import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/httprequest/ApiClient.dart';
+import 'package:flutter_book_app/product/LoadError.dart';
+import 'package:flutter_book_app/product/NetworkPicture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/FollowingRemoveCubit.dart';
 import 'package:flutter_book_app/httprequest/HttpRequestUser.dart';
@@ -31,6 +34,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
   final double _numberFontSize = ResponsiveDesign.height() / 35;
   static int bookCount = 0;
   bool isLoading = true;
+  String? error;
   final double _profileItemSpace = 10;
   static List<UserFriendDTO> followingList = [];
   static List<UserFriendDTO> followerList = [];
@@ -43,9 +47,14 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   _retrieveAllData() async {
-    bookCount = await HttpRequestUser.getUserBookCount();
-    followingList = await HttpRequestUser.getFollowingUserList();
-    followerList = await HttpRequestUser.getFollowerUserList();
+    try {
+      bookCount = await HttpRequestUser.getUserBookCount();
+      followingList = await HttpRequestUser.getFollowingUserList();
+      followerList = await HttpRequestUser.getFollowerUserList();
+      error = null;
+    } on ApiException catch (e) {
+      error = e.message;
+    }
 
     if (mounted) {
       setState(() {
@@ -54,12 +63,19 @@ class _ProfilScreenState extends State<ProfilScreen> {
     }
   }
 
+  void _retry() {
+    setState(() => isLoading = true);
+    _retrieveAllData();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ProductColor.darkWhite,
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
+          : error != null
+          ? LoadError(message: error!, onRetry: _retry)
           : Column(
               children: [
                 getProfilDataContainer(),
@@ -226,8 +242,11 @@ class _ProfilScreenState extends State<ProfilScreen> {
   ClipRRect getProfilImage() {
     return ClipRRect(
       borderRadius: BorderRadius.circular(100),
-      child: Image.network(_user.imgUrl,
-          height: ResponsiveDesign.height() / 10, fit: BoxFit.fill),
+      child: NetworkPicture(
+          url: _user.imgUrl,
+          icon: Icons.person,
+          width: ResponsiveDesign.height() / 10,
+          height: ResponsiveDesign.height() / 10),
     );
   }
 }

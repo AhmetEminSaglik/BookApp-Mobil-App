@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_book_app/enum/EnumRecommendBy.dart';
+import 'package:flutter_book_app/httprequest/ApiClient.dart';
 import 'package:flutter_book_app/httprequest/HttpRequestBook.dart';
 import 'package:flutter_book_app/httprequest/HttpRequestUser.dart';
 import 'package:flutter_book_app/model/dto/UserFriendDTO.dart';
 import 'package:flutter_book_app/product/BookCard.dart';
+import 'package:flutter_book_app/product/LoadError.dart';
 import 'package:flutter_book_app/product/RecommendUserCard.dart';
 import 'package:flutter_book_app/util/ProductColor.dart';
 import 'package:logger/logger.dart';
@@ -30,24 +32,29 @@ class _RecommendScreenState extends State<RecommendScreen> {
   // List<RecommendData<Object>> list = [];
 
   // late Book book;
-  late RecommendData<Book> recBook;
   bool isLoading = true;
+  String? error;
 
   retrieveRecommendData() async {
-    await retrieveUserList();
-    await retrieveBookList();
-    print(" recbookArr size : ${recBookArr.length}");
-    recBook = recBookArr[recBookArr.length - 1];
+    recUserFriendDTOArr.clear();
+    recBookArr.clear();
+    try {
+      await retrieveUserList();
+      await retrieveBookList();
+      error = null;
+    } on ApiException catch (e) {
+      error = e.message;
+    }
     if (mounted) {
       setState(() {
         isLoading = false;
       });
-    } else {
-      print("Elseye girdi mounted: $mounted");
     }
-    // setState(() {
-    //   isLoading = false;
-    // });
+  }
+
+  void _retry() {
+    setState(() => isLoading = true);
+    retrieveRecommendData();
   }
 
   retrieveUserList() async {
@@ -149,7 +156,11 @@ class _RecommendScreenState extends State<RecommendScreen> {
               ],
             ),
           ),
-          body: TabBarView(
+          body: isLoading
+              ? const Center(child: CircularProgressIndicator())
+              : error != null
+              ? LoadError(message: error!, onRetry: _retry)
+              : TabBarView(
             children: [
               SingleChildScrollView(child: _UserCardColumn()),
               SingleChildScrollView(child: _BookCardColumn()),

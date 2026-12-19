@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/product/NetworkPicture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/BookAddRemoveCubit.dart';
-import 'package:flutter_book_app/product/RatingDialog.dart';
 import 'package:flutter_book_app/cubit/MyBookReadScreenCubit.dart';
 import 'package:flutter_book_app/cubit/UserBookActionCubit.dart';
 import 'package:flutter_book_app/model/Book.dart';
 import 'package:flutter_book_app/product/BookDesignDecoration.dart';
+import 'package:flutter_book_app/product/LoadError.dart';
+import 'package:flutter_book_app/product/RatingDialog.dart';
 import 'package:flutter_book_app/util/ProductColor.dart';
 import 'package:flutter_book_app/util/ResponsiveDesign.dart';
 import 'package:logger/logger.dart';
 
+import '../httprequest/ApiClient.dart';
 import '../httprequest/HttpRequestBook.dart';
 
 class BookDetailPage extends StatefulWidget {
@@ -28,36 +31,44 @@ class _BookDetailPageState extends State<BookDetailPage> {
   bool isLoading = true;
   bool isBookRead = false;
 
-  _retrieveUserReadThisBook() async {
-    if (isLoading == true) {
-      await _sendRequestIsBookRead();
-      _updateBookAddRemoveCubitValue();
-      setState(() {
-        isLoading = false;
-        log.i("isLoading : $isLoading > isBookRead : $isBookRead");
-      });
+  String? error;
+
+  @override
+  void initState() {
+    super.initState();
+    _retrieveUserReadThisBook();
+  }
+
+  Future<void> _retrieveUserReadThisBook() async {
+    try {
+      isBookRead = await HttpRequestBook.isBookReadByUser(widget.book.id);
+      error = null;
+    } on ApiException catch (e) {
+      error = e.message;
     }
+    if (!mounted) return;
+    _updateBookAddRemoveCubitValue();
+    setState(() => isLoading = false);
+  }
+
+  void _retry() {
+    setState(() => isLoading = true);
+    _retrieveUserReadThisBook();
   }
 
   _updateBookAddRemoveCubitValue() {
     context.read<BookAddRemoveCubit>().updateBookReadValue(isBookRead);
   }
 
-  _sendRequestIsBookRead() async {
-    Book? book = await HttpRequestBook.getIfUserReadBook(widget.book.id);
-    if (book != null) {
-      isBookRead = true;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    _retrieveUserReadThisBook();
     return Scaffold(
       appBar: AppBar(title: Text(widget.book.name)),
       backgroundColor: ProductColor.darkWhite,
       body: isLoading
           ? const Center(child: CircularProgressIndicator())
+          : error != null
+          ? LoadError(message: error!, onRetry: _retry)
           : SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.only(top: 20),
@@ -73,9 +84,9 @@ class _BookDetailPageState extends State<BookDetailPage> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.all(10),
-                              child: Image.network(
-                                widget.book.imgUrl,
-                                fit: BoxFit.cover,
+                              child: NetworkPicture(
+                                url: widget.book.imgUrl,
+                                icon: Icons.menu_book,
                                 width: widget.imgWidth,
                                 height: widget.imgHeight,
                               ),
@@ -241,9 +252,10 @@ class _RemoveReadBookButtonState extends State<_RemoveReadBookButton> {
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: () async {
-        await context
+        final removed = await ApiClient.tryAction(() => context
             .read<UserBookActionCubit>()
-            .destroyUserReadBookConnection(widget.bookId);
+            .destroyUserReadBookConnection(widget.bookId));
+        if (!removed || !context.mounted) return;
         context.read<BookAddRemoveCubit>().updateBookReadValue(false);
         context.read<MyReadBookScreenCubit>().updateBookList();
       },
@@ -281,9 +293,10 @@ class _AddAsReadButtonState extends State<_AddAsReadButton> {
       onPressed: () async {
         final rate = await showRatingDialog(context);
         if (rate == null || !context.mounted) return;
-        await context
+        final added = await ApiClient.tryAction(() => context
             .read<UserBookActionCubit>()
-            .createUserReadBookConnection(widget.bookId, rate);
+            .createUserReadBookConnection(widget.bookId, rate));
+        if (!added || !context.mounted) return;
         context.read<BookAddRemoveCubit>().updateBookReadValue(true);
         context.read<MyReadBookScreenCubit>().updateBookList();
       },
