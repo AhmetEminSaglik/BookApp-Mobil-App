@@ -1,0 +1,53 @@
+name: Backend Docker image
+
+# Started by hand: Actions > Backend Docker image > Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag, the same as in docker-compose.yml"
+        required: true
+        default: "1.1"
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    name: Build and push
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ws-bookapp
+    env:
+      IMAGE: ahmeteminsaglik/ws-bookapp:${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "22"
+          cache: maven
+          cache-dependency-path: ws-bookapp/pom.xml
+      - name: Log in to Docker Hub
+        run: echo "$DOCKERHUB_TOKEN" | docker login -u ahmeteminsaglik --password-stdin
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Stop if the tag already exists
+        run: |
+          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+            echo "::error::$IMAGE already exists, choose a new tag."
+            exit 1
+          fi
+      - name: Build and test
+        run: mvn -B -ntp clean verify
+        env:
+          # Placeholders: the context test starts without connecting to Neo4j.
+          DB_USERNAME: ci
+          DB_PASSWORD: ci
+          API_KEY: ci
+      - name: Build and push the image
+        run: |
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
