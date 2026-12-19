@@ -7,6 +7,7 @@ import 'package:flutter_book_app/enum/EnumLoginState.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:logger/logger.dart';
 
+import '../product/ContactDialog.dart';
 import '../util/CustomAlertDialog.dart';
 import '../util/ProductColor.dart';
 
@@ -114,7 +115,16 @@ class _LoginFormState extends State<LoginForm> {
                   )),
             ),
             SizedBox(height: 30),
-            _HelpButton()
+            _HelpButton(),
+            const SizedBox(height: 10),
+            TextButton.icon(
+              onPressed: () => showContactDialog(context),
+              style: TextButton.styleFrom(
+                  backgroundColor: ProductColor.white,
+                  foregroundColor: ProductColor.black),
+              icon: const Icon(Icons.mail_outline),
+              label: const Text("Contact the developer"),
+            ),
           ],
         ),
       ),

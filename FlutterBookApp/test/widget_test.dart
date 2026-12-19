@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_book_app/httprequest/ApiClient.dart';
 import 'package:flutter_book_app/main.dart';
+import 'package:flutter_book_app/product/ContactDialog.dart';
 import 'package:flutter_book_app/product/RatingDialog.dart';
 import 'package:flutter_book_app/util/SharedPrefUtils.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -95,6 +96,15 @@ void main() {
     expect(find.text('Login'), findsOneWidget);
     expect(find.text(ApiClient.sessionExpiredMessage), findsOneWidget);
     expect(SharedPrefUtils.hasValidSession(), isFalse);
+  });
+
+  test('The contact mail carries the subject and the message', () {
+    final uri = contactMailUri('Giriş sorunu', 'Merhaba & kolay gelsin\n+1');
+    expect(uri.scheme, 'mailto');
+    expect(uri.path, developerEmail);
+    expect(uri.query, isNot(contains('+')));
+    expect(uri.queryParameters['subject'], 'BookApp Mobil - Giriş sorunu');
+    expect(uri.queryParameters['body'], 'Merhaba & kolay gelsin\n+1');
   });
 
   testWidgets('The rating is the star the user taps', (tester) async {
