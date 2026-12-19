@@ -28,20 +28,14 @@ class ContainerWithBoxDecoration extends StatelessWidget {
 }
 
 Widget getBookRatingShape(double rating) {
-  double currentRating = rating;
-  return RatingBar.builder(
-      initialRating: rating,
-      tapOnlyMode: false,
-      allowHalfRating: true,
+  return RatingBarIndicator(
+      rating: rating,
       itemBuilder: (context, _) => const Icon(
             Icons.star,
             color: ProductColor.ratingColor,
           ),
       unratedColor: ProductColor.unRatingColor,
-      itemSize: 25,
-      onRatingUpdate: (rating) {
-        rating = currentRating;
-      });
+      itemSize: 25);
 }
 
 Text getReviewText(int totalReviews) {

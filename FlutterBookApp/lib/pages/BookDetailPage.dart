@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/BookAddRemoveCubit.dart';
+import 'package:flutter_book_app/product/RatingDialog.dart';
 import 'package:flutter_book_app/cubit/MyBookReadScreenCubit.dart';
 import 'package:flutter_book_app/cubit/UserBookActionCubit.dart';
 import 'package:flutter_book_app/model/Book.dart';
@@ -278,9 +279,11 @@ class _AddAsReadButtonState extends State<_AddAsReadButton> {
   Widget build(BuildContext context) {
     return ElevatedButton(
       onPressed: () async {
+        final rate = await showRatingDialog(context);
+        if (rate == null || !context.mounted) return;
         await context
             .read<UserBookActionCubit>()
-            .createUserReadBookConnection(widget.bookId);
+            .createUserReadBookConnection(widget.bookId, rate);
         context.read<BookAddRemoveCubit>().updateBookReadValue(true);
         context.read<MyReadBookScreenCubit>().updateBookList();
       },
