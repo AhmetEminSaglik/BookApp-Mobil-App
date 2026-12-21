@@ -1,5 +1,6 @@
 name: Backend Docker image
 
+# An existing tag on Docker Hub is replaced.
 # Started by hand: Actions > Backend Docker image > Run workflow.
 on:
   workflow_dispatch:
@@ -7,7 +8,7 @@ on:
       tag:
         description: "Image tag, the same as in docker-compose.yml"
         required: true
-        default: "1.1"
+        default: "1.0"
 
 permissions:
   contents: read
@@ -34,12 +35,6 @@ jobs:
         run: echo "$DOCKERHUB_TOKEN" | docker login -u ahmeteminsaglik --password-stdin
         env:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-      - name: Stop if the tag already exists
-        run: |
-          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
-            echo "::error::$IMAGE already exists, choose a new tag."
-            exit 1
-          fi
       - name: Build and test
         run: mvn -B -ntp clean verify
         env:

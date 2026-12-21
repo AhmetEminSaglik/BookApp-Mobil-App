@@ -4,12 +4,12 @@
 
 ```
 mvnw.cmd clean package
-docker build -t ahmeteminsaglik/ws-bookapp:1.1 .
-docker push ahmeteminsaglik/ws-bookapp:1.1
+docker build -t ahmeteminsaglik/ws-bookapp:1.0 .
+docker push ahmeteminsaglik/ws-bookapp:1.0
 ```
 
 - Dockerfile jar'ı derlemez, hazır `target/bookapp-1.0.jar` dosyasını kopyalar. Önce Maven komutunu çalıştır.
-- Yeni sürümde tag'i artır (1.2, 1.3, ...) ve `docker-compose.yml` içindeki tag'i de güncelle.
+- Yeni sürümde tag'i artır (1.1, 1.2, ...) ve `docker-compose.yml` içindeki tag'i de güncelle.
 - Eski `ahmeteminsaglik/ws-neo4j-bookapp` imajı (1.0 - 1.3) olduğu gibi kalır. 1.0 ilk açılışta veritabanındaki şifreleri hash'lediği için 1.3'e dönülürse mevcut kullanıcılar giriş yapamaz. Geçişten önce veritabanının yedeğini al.
 
 ## Sunucuda

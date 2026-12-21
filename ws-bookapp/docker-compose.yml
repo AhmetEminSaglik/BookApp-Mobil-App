@@ -26,7 +26,7 @@ services:
     logging: *logging
 
   bookapp:
-    image: ahmeteminsaglik/ws-bookapp:1.1
+    image: ahmeteminsaglik/ws-bookapp:1.0
     container_name: ws-bookapp
     environment:
       - DB_USERNAME=${DB_USERNAME:?}
@@ -42,7 +42,7 @@ services:
 
   # Serves the page and passes API requests to the backend.
   frontend:
-    image: ahmeteminsaglik/react-bookapp:1.1
+    image: ahmeteminsaglik/react-bookapp:1.0
     container_name: react-bookapp
     ports:
       - "3100:80"
