@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_book_app/product/NetworkPicture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/model/Recommend.dart';
@@ -100,7 +101,7 @@ class _BookCardState extends State<BookCard> {
                         height: 12,
                       ),
                       Text(
-                        "${widget.recData.data.totalRead} Reviews",
+                        tr("{0} Reviews", [widget.recData.data.totalRead]),
                         style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -108,7 +109,7 @@ class _BookCardState extends State<BookCard> {
                       ),
                       widget.recData.by.isNotEmpty
                           ? Text(
-                              widget.recData.by,
+                              tr(widget.recData.by),
                               style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,

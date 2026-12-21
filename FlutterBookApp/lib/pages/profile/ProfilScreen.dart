@@ -1,6 +1,7 @@
 // import 'dart:developer';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_book_app/httprequest/ApiClient.dart';
 import 'package:flutter_book_app/product/LoadError.dart';
 import 'package:flutter_book_app/product/NetworkPicture.dart';
@@ -103,11 +104,11 @@ class _ProfilScreenState extends State<ProfilScreen> {
                                 unselectedLabelColor: ProductColor.black,
                                 tabs: [
                                   Tab(
-                                      child: Text("Followers",
+                                      child: Text(tr("Followers"),
                                           style: TextStyle(
                                               fontSize: _fontSize + 1))),
                                   Tab(
-                                      child: Text("Following",
+                                      child: Text(tr("Following"),
                                           style: TextStyle(
                                               fontSize: _fontSize + 1))),
                                 ],
@@ -197,7 +198,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
               style: TextStyle(fontSize: _numberFontSize));
         }),
         Text(
-          "Following",
+          tr("Following"),
           style: TextStyle(fontSize: _fontSize),
         ),
       ],
@@ -212,7 +213,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
               style: TextStyle(fontSize: _numberFontSize));
         }),
         Text(
-          "Followers",
+          tr("Followers"),
           style: TextStyle(fontSize: _fontSize),
         ),
       ],
@@ -224,7 +225,7 @@ class _ProfilScreenState extends State<ProfilScreen> {
       children: [
         Text("$bookCount", style: TextStyle(fontSize: _numberFontSize)),
         Text(
-          "Read Books",
+          tr("Read Books"),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: _fontSize),
         ),

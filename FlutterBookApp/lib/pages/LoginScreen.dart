@@ -1,6 +1,8 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/language_switch.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/login/LoginCubit.dart';
 import 'package:flutter_book_app/enum/EnumLoginState.dart';
@@ -70,6 +72,12 @@ class _LoginFormState extends State<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+        valueListenable: appLanguage,
+        builder: (context, _, __) => _buildForm(context));
+  }
+
+  Widget _buildForm(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(15.0),
       child: SingleChildScrollView(
@@ -109,9 +117,9 @@ class _LoginFormState extends State<LoginForm> {
                           (states) => itemBackgroundColor),
                       foregroundColor: WidgetStateColor.resolveWith(
                           (states) => itemForegroundColor)),
-                  child: const Text(
-                    "Login",
-                    style: TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
+                  child: Text(
+                    tr("Login"),
+                    style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
                   )),
             ),
             SizedBox(height: 30),
@@ -123,8 +131,13 @@ class _LoginFormState extends State<LoginForm> {
                   backgroundColor: ProductColor.white,
                   foregroundColor: ProductColor.black),
               icon: const Icon(Icons.mail_outline),
-              label: const Text("Contact the developer"),
+              label: Text(tr("Contact the developer")),
             ),
+            const SizedBox(height: 10),
+            LanguageSwitchButton(
+                style: TextButton.styleFrom(
+                    backgroundColor: ProductColor.white,
+                    foregroundColor: ProductColor.black)),
           ],
         ),
       ),
@@ -145,7 +158,7 @@ class _LoginFormState extends State<LoginForm> {
                 color: ProductColor.white,
                 borderRadius: BorderRadius.circular(10)),
             child: Text(
-              context.read<LoginCubit>().errorMessage,
+              tr(context.read<LoginCubit>().errorMessage),
               textAlign: TextAlign.center,
               style: const TextStyle(
                   fontSize: 17,
@@ -170,7 +183,7 @@ class _LoginFormState extends State<LoginForm> {
   Widget _getUsernameField() {
     return _getFormField(
         controller: _usernameController,
-        hintText: "Username",
+        hintText: tr("Username"),
         textColor: textColor,
         hintColor: hintColor,
         iconColor: iconColor,
@@ -180,7 +193,7 @@ class _LoginFormState extends State<LoginForm> {
   Widget _getPasswordField() {
     return _getFormField(
       controller: _passwordController,
-      hintText: "Password",
+      hintText: tr("Password"),
       textColor: textColor,
       hintColor: hintColor,
       iconColor: iconColor,
@@ -244,19 +257,14 @@ class _HelpButton extends StatelessWidget {
       height: 40,
       child: ElevatedButton(
         onPressed: () {
-          String msg = "username: user1"
-              "\npassword: pass"
-              "\n\n10 users"
-              "\nare saved for demo."
-              "\nYou can switch number"
-              "\nfor user 1-10."
-              "\n\nHopes you having fun.";
+          String msg = tr(
+              "username: user1\npassword: pass\n\n10 users\nare saved for demo.\nYou can switch number\nfor user 1-10.\n\nHopes you having fun.");
           showDialog(
               context: context,
               builder: (builder) => CustomAlertDialog.getAlertDialogHowToLogin(
-                  context: context, title: "How to Login?", msg: msg));
+                  context: context, title: tr("How to Login?"), msg: msg));
         },
-        child: Text("How to Login?",
+        child: Text(tr("How to Login?"),
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
       ),
     );

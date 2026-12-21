@@ -13,7 +13,7 @@ class LoginCubit extends Cubit<EnumLoginState> {
 
   static const wrongCredentialsMessage = "Wrong username or password.";
 
-  /// Why the last login failed.
+  /// Why the last login failed, in English.
   String errorMessage = "";
 
   Future<void> login(

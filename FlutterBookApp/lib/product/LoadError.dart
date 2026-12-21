@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 
 /// Shown in place of a page's content when it could not be loaded.
 class LoadError extends StatelessWidget {
@@ -15,11 +16,11 @@ class LoadError extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(message,
+            Text(tr(message),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 17)),
             const SizedBox(height: 20),
-            ElevatedButton(onPressed: onRetry, child: const Text("Try again")),
+            ElevatedButton(onPressed: onRetry, child: Text(tr("Try again"))),
           ],
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 
 import '../core/ResponsiveDesign.dart';
 
@@ -40,7 +41,7 @@ class CustomAlertDialog {
             Navigator.pop(context);
           },
           child: Text(
-            "Ok",
+            tr("Ok"),
             style: TextStyle(fontSize: 15),
           ),
         ),
@@ -88,7 +89,7 @@ class CustomAlertDialog {
                   Navigator.of(context).pop(false);
                 },
                 child: Text(
-                  "No",
+                  tr("No"),
                   style: TextStyle(
                       fontSize: ResponsiveDesign.getScreenWidth() / 20),
                 )),
@@ -99,7 +100,7 @@ class CustomAlertDialog {
                   //Navigator.pop(context);
                 },
                 child: Text(
-                  "Yes",
+                  tr("Yes"),
                   style: TextStyle(
                       fontSize: ResponsiveDesign.getScreenWidth() / 20),
                 )),

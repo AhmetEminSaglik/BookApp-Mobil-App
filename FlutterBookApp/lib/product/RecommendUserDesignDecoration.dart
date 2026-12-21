@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import '../util/ProductColor.dart';
 
@@ -45,7 +46,7 @@ Widget getBookRatingShape(double rating) {
 }
 
 Text getReviewText(int totalReviews) {
-  return Text("$totalReviews Reviews",
+  return Text(tr("{0} Reviews", [totalReviews]),
       style: const TextStyle(
           fontSize: 15, fontWeight: FontWeight.bold, color: ProductColor.grey));
 }

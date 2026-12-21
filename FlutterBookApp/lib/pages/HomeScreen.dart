@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/language_switch.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_book_app/httprequest/ApiClient.dart';
 import 'package:flutter_book_app/pages/MyReadBookScreen.dart';
 import 'package:flutter_book_app/pages/profile/ProfilScreen.dart';
@@ -14,7 +16,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int currentIndex = 0;
-  final titles = ["My Books", "Recommends", "Profile"];
+  List<String> get titles =>
+      [tr("My Books"), tr("Recommends"), tr("Profile")];
   final colors = [ProductColor.green, ProductColor.blue, ProductColor.pink];
 
   final screens = [MyReadBookScreen(), RecommendScreen(), ProfilScreen()];
@@ -22,13 +25,25 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return ValueListenableBuilder(
+        valueListenable: appLanguage,
+        builder: (context, language, _) => _buildScreen(language));
+  }
+
+  Widget _buildScreen(String? language) {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: colors[currentIndex],
         foregroundColor: Colors.white,
         title: Text(titles[currentIndex]),
+        actions: [
+          LanguageSwitchButton(
+              style: TextButton.styleFrom(foregroundColor: Colors.white)),
+        ],
       ),
-      body: screens[currentIndex],
+      // The key draws the open tab again in the new language.
+      body: KeyedSubtree(
+          key: ValueKey(language), child: screens[currentIndex]),
       backgroundColor: Colors.red,
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: currentIndex,
@@ -55,8 +70,8 @@ class _HomeScreenState extends State<HomeScreen> {
               icon: const Icon(Icons.person),
               label: titles[2],
               backgroundColor: colors[2]),
-          const BottomNavigationBarItem(
-              icon: Icon(Icons.exit_to_app), label: "Exit"),
+          BottomNavigationBarItem(
+              icon: const Icon(Icons.exit_to_app), label: tr("Exit")),
         ],
       ),
     );

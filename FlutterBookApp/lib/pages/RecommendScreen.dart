@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_book_app/enum/EnumRecommendBy.dart';
 import 'package:flutter_book_app/httprequest/ApiClient.dart';
 import 'package:flutter_book_app/httprequest/HttpRequestBook.dart';
@@ -148,10 +149,10 @@ class _RecommendScreenState extends State<RecommendScreen> {
               dividerHeight: 2,
               tabs: [
                 Tab(
-                    child: Text("User",
+                    child: Text(tr("User"),
                         style: TextStyle(fontSize: _fontSize + 5))),
                 Tab(
-                    child: Text("Book",
+                    child: Text(tr("Book"),
                         style: TextStyle(fontSize: _fontSize + 5))),
               ],
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/FollowingRemoveCubit.dart';
 import 'package:flutter_book_app/model/dto/UserFriendDTO.dart';
@@ -33,14 +34,14 @@ class _FollowingTabState extends State<FollowingTab> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 Text(
-                  "User Profile",
+                  tr("User Profile"),
                   style: TextStyle(
                       fontSize: _fontSize,
                       color: ProductColor.white,
                       fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  "Total Book Read",
+                  tr("Total Book Read"),
                   style: TextStyle(
                       fontSize: _fontSize,
                       color: ProductColor.white,
@@ -84,11 +85,11 @@ class _FollowingTabState extends State<FollowingTab> {
     if (!sent || !mounted) return;
     String msg = "";
     if (result) {
-      msg =
-          "${userFriendDTO.name} ${userFriendDTO.lastname} is succesfully removed";
+      msg = tr("{0} is succesfully removed",
+          ["${userFriendDTO.name} ${userFriendDTO.lastname}"]);
       context.read<FollowingRemoveCubit>().removeFromList(userFriendDTO);
     } else {
-      msg = "Failed. Following is not removed.";
+      msg = tr("Failed. Following is not removed.");
     }
     showToastMsg(msg);
   }

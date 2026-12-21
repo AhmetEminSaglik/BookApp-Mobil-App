@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const String developerEmail = "ahmeteminsaglik@gmail.com";
@@ -40,7 +41,7 @@ class _ContactDialogState extends State<_ContactDialog> {
   Future<void> _openMailApp() async {
     final message = _message.text.trim();
     if (message.isEmpty) {
-      setState(() => _error = "Write a message first.");
+      setState(() => _error = tr("Write a message first."));
       return;
     }
     bool opened;
@@ -53,15 +54,15 @@ class _ContactDialogState extends State<_ContactDialog> {
     if (opened) {
       Navigator.pop(context);
     } else {
-      setState(() => _error =
-          "No mail app was found. You can write to $developerEmail.");
+      setState(() => _error = tr(
+          "No mail app was found. You can write to {0}.", [developerEmail]));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Contact the developer"),
+      title: Text(tr("Contact the developer")),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -69,13 +70,13 @@ class _ContactDialogState extends State<_ContactDialog> {
             TextField(
                 controller: _subject,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: "Subject")),
+                decoration: InputDecoration(labelText: tr("Subject"))),
             TextField(
                 controller: _message,
                 minLines: 3,
                 maxLines: 6,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: "Message")),
+                decoration: InputDecoration(labelText: tr("Message"))),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 15),
@@ -89,9 +90,9 @@ class _ContactDialogState extends State<_ContactDialog> {
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel")),
+            child: Text(tr("Cancel"))),
         TextButton(
-            onPressed: _openMailApp, child: const Text("Open mail app")),
+            onPressed: _openMailApp, child: Text(tr("Open mail app"))),
       ],
     );
   }
