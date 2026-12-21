@@ -37,7 +37,10 @@ class SharedPrefUtils {
   static Future<void> clearSession() async {
     _token = "";
     await _secureStorage.delete(key: EnumUserProp.TOKEN.name);
-    await _sp?.clear();
+    // Not clear(): the chosen language stays after logging out.
+    for (final prop in EnumUserProp.values) {
+      await _sp?.remove(prop.name);
+    }
   }
 
   static void _addDataToSP(User user) {
