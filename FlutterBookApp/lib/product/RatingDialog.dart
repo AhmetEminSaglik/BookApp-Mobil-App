@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 
 import '../util/ProductColor.dart';
@@ -22,7 +23,7 @@ class _RatingDialogState extends State<_RatingDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text("Rate this book", textAlign: TextAlign.center),
+      title: Text(tr("Rate this book"), textAlign: TextAlign.center),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -38,11 +39,11 @@ class _RatingDialogState extends State<_RatingDialog> {
       actions: [
         TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("Cancel")),
+            child: Text(tr("Cancel"))),
         TextButton(
             onPressed:
                 _rating == 0 ? null : () => Navigator.pop(context, _rating),
-            child: const Text("Add Book")),
+            child: Text(tr("Add Book"))),
       ],
     );
   }

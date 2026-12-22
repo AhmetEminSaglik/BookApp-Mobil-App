@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:http/http.dart' as http;
 
 import '../pages/LoginScreen.dart';
@@ -10,7 +11,7 @@ import '../util/SharedPrefUtils.dart';
 import 'BaseHttpRequest.dart';
 import 'Model/ResponseEntity.dart';
 
-/// A failed request. [message] can be shown to the user.
+/// A failed request. [message] is English; pass it to [tr] to show it.
 class ApiException implements Exception {
   final int? statusCode;
   final String message;
@@ -101,7 +102,7 @@ class ApiClient {
   static void showMessage(String message) {
     messengerKey.currentState
       ?..hideCurrentSnackBar()
-      ..showSnackBar(CustomSnackBar.getSnackBar(message));
+      ..showSnackBar(CustomSnackBar.getSnackBar(tr(message)));
   }
 
   /// Runs an action the user started and shows a message when it fails.

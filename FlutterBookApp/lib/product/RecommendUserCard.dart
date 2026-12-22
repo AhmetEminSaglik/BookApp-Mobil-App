@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_book_app/product/NetworkPicture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/model/Recommend.dart';
@@ -101,7 +102,7 @@ class _RecommendUserCardState extends State<RecommendUserCard> {
                 ),
                 getSpace(),
                 Text(
-                  widget.recData.by,
+                  tr(widget.recData.by),
                   style: TextStyle(
                       fontSize: fontsize,
                       fontWeight: FontWeight.bold,
@@ -109,21 +110,21 @@ class _RecommendUserCardState extends State<RecommendUserCard> {
                 ),
                 getSpace(),
                 Text(
-                  "Total Read Book : ${widget.recData.data.totalReadBook}",
+                  tr("Total Read Book : {0}", [widget.recData.data.totalReadBook]),
                   style: TextStyle(
                       fontSize: fontsize,
                       fontWeight: FontWeight.bold,
                       color: ProductColor.grey),
                 ),
                 Text(
-                  "Following : ${widget.recData.data.totalFollowing}",
+                  tr("Following : {0}", [widget.recData.data.totalFollowing]),
                   style: TextStyle(
                       fontSize: fontsize,
                       fontWeight: FontWeight.bold,
                       color: ProductColor.grey),
                 ),
                 Text(
-                  "Followers : ${widget.recData.data.totalFollowers}",
+                  tr("Followers : {0}", [widget.recData.data.totalFollowers]),
                   style: TextStyle(
                       fontSize: fontsize,
                       fontWeight: FontWeight.bold,
@@ -168,8 +169,8 @@ class _RecommendUserCardState extends State<RecommendUserCard> {
     final sent = await ApiClient.tryAction(() =>
         context.read<UserFollowProcessCubit>().unfollowUser(userFriendDTO));
     if (!sent || !mounted) return;
-    String msg =
-        "${userFriendDTO.name} ${userFriendDTO.lastname} is not following anymore.";
+    String msg = tr("{0} is not following anymore.",
+        ["${userFriendDTO.name} ${userFriendDTO.lastname}"]);
     showToastMsg(msg);
   }
 
@@ -282,9 +283,9 @@ class _FollowButtonState extends State<_FollowButton> {
           foregroundColor:
               WidgetStateColor.resolveWith((states) => ProductColor.white),
         ),
-        child: const Text(
-          "Follow",
-          style: TextStyle(fontSize: 17),
+        child: Text(
+          tr("Follow"),
+          style: const TextStyle(fontSize: 17),
         ),
       ),
     );

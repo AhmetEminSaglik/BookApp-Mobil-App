@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_book_app/cubit/BookAddRemoveCubit.dart';
 import 'package:flutter_book_app/cubit/FollowerRemoveCubit.dart';
 import 'package:flutter_book_app/cubit/FollowingRemoveCubit.dart';
@@ -14,7 +15,9 @@ import 'package:flutter_book_app/util/ResponsiveDesign.dart';
 import 'cubit/ConnectionsValueCubit.dart';
 import 'cubit/UserFollowCubit.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await loadAppLanguage();
   runApp(const MyApp());
 }
 

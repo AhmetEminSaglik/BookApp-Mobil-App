@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_book_app/core/i18n/tr.dart';
 import 'package:flutter_book_app/product/NetworkPicture.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_book_app/cubit/BookAddRemoveCubit.dart';
@@ -186,7 +187,8 @@ class _BigCardDesign extends StatelessWidget {
           children: [
             _TextForBigCardDesign(
                 textAlign: TextAlign.center,
-                text: "Author: ${book.author.name} ${book.author.lastname}",
+                text: tr("Author: {0}",
+                    ["${book.author.name} ${book.author.lastname}"]),
                 textSize: 17,
                 textColor: ProductColor.black,
                 fontWeight: FontWeight.bold),
@@ -269,9 +271,9 @@ class _RemoveReadBookButtonState extends State<_RemoveReadBookButton> {
         foregroundColor:
             WidgetStateColor.resolveWith((states) => ProductColor.white),
       ),
-      child: const Text(
-        "Remove Book",
-        style: TextStyle(fontSize: 18),
+      child: Text(
+        tr("Remove Book"),
+        style: const TextStyle(fontSize: 18),
       ),
     );
   }
@@ -310,9 +312,9 @@ class _AddAsReadButtonState extends State<_AddAsReadButton> {
         foregroundColor:
             WidgetStateColor.resolveWith((states) => ProductColor.white),
       ),
-      child: const Text(
-        "Add Book",
-        style: TextStyle(fontSize: 18),
+      child: Text(
+        tr("Add Book"),
+        style: const TextStyle(fontSize: 18),
       ),
     );
   }
