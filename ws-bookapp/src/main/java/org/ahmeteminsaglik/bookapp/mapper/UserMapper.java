@@ -4,13 +4,11 @@ import org.ahmeteminsaglik.bookapp.business.abstracts.BookService;
 import org.ahmeteminsaglik.bookapp.business.abstracts.UserService;
 import org.ahmeteminsaglik.bookapp.model.User;
 import org.ahmeteminsaglik.bookapp.model.dto.UserFriendDTO;
-import org.ahmeteminsaglik.bookapp.utility.CustomLog;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 @Service
 public class UserMapper {
-    private static final CustomLog log = new CustomLog(UserMapper.class);
     private final UserService userService;
     private final BookService bookService;
 

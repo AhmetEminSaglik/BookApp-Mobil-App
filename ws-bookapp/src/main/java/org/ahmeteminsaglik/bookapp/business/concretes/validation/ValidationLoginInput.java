@@ -6,13 +6,10 @@ import org.ahmeteminsaglik.bookapp.utility.exception.InvalidInputException;
 import org.ahmeteminsaglik.bookapp.utility.result.DataResult;
 import org.ahmeteminsaglik.bookapp.utility.result.ErrorDataResult;
 import org.ahmeteminsaglik.bookapp.utility.result.SuccessDataResult;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public class ValidationLoginInput implements Validation {
     private final static int minLength = 1;
     private final static int maxLength = 15;
-    Logger logger = LoggerFactory.getLogger(ValidationLoginInput.class);
 
     @Override
     public DataResult<User> validate(User user) {
@@ -21,7 +18,6 @@ public class ValidationLoginInput implements Validation {
             validatePassword(user.getPassword());
             return new SuccessDataResult<>(user);
         } catch (InvalidInputException e) {
-            logger.error(e.getMessage());
             return new ErrorDataResult(e.getMessage());
         }
     }

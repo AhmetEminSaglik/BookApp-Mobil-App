@@ -2,13 +2,13 @@ package org.ahmeteminsaglik.bookapp.controller;
 
 import org.ahmeteminsaglik.bookapp.business.abstracts.BookService;
 import org.ahmeteminsaglik.bookapp.config.OwnerOnly;
-import org.ahmeteminsaglik.bookapp.mapper.UserMapper;
 import org.ahmeteminsaglik.bookapp.model.Book;
-import org.ahmeteminsaglik.bookapp.utility.CustomLog;
 import org.ahmeteminsaglik.bookapp.utility.result.DataResult;
 import org.ahmeteminsaglik.bookapp.utility.result.Result;
 import org.ahmeteminsaglik.bookapp.utility.result.SuccessDataResult;
 import org.ahmeteminsaglik.bookapp.utility.result.SuccessResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,16 +25,14 @@ import java.util.List;
 @RequestMapping("/books")
 @CrossOrigin
 public class BookController {
-    private static final CustomLog log = new CustomLog(UserMapper.class);
+    private static final Logger log = LoggerFactory.getLogger(BookController.class);
     @Autowired
     private BookService service;
 
     @GetMapping("/start")
     public String startImageSave() {
-        log.info("DB'ye imageByte  eklenmeye basladi");
         List<Book> bookList = service.findAll();
         for (int i = 0; i < bookList.size(); i++) {
-            log.info("image book index process : " + bookList.size() + "/" + (i + 1) + " book name: " + bookList.get(i).getName());
             try {
                 URL url = null;
 //                url = new URL("https://covers.openlibrary.org/b/id/3993778.jpg");
@@ -45,7 +43,7 @@ public class BookController {
                 byte[] imageInByte = baos.toByteArray();
                 bookList.get(i).setImageBytes(imageInByte);
             } catch (IOException e) {
-                log.error(e.getMessage());
+                log.warn("Cover image of book \"{}\" could not be saved: {}", bookList.get(i).getName(), e.getMessage());
                 bookList.get(0).setImageBytes(null);
             }
         }
@@ -68,7 +66,6 @@ public class BookController {
     @DeleteMapping("/{bookId}/readby/user/{userId}")
     @OwnerOnly
     public Result removeUserReadBookConnection(@PathVariable long userId, @PathVariable long bookId) {
-        log.info("User removed the book from read");
         service.removeUserReadBookConnection(userId, bookId);
         return new SuccessResult("Connection is removed successfully");
     }
@@ -133,7 +130,6 @@ public class BookController {
     @PostMapping("{bookId}/readby/user/{userId}/rate/{rate}")
     @OwnerOnly
     public Result createConnectionUserReadBook(@PathVariable long userId, @PathVariable long bookId, @PathVariable int rate) {
-        log.info("User(" + userId + ") read(" + rate + ") Book(" + bookId + ") Connection will be created");
         service.createConnectionUserReadBook(userId, bookId, rate);
         return new SuccessResult("Connection is created");
     }

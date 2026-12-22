@@ -11,7 +11,6 @@ import org.ahmeteminsaglik.bookapp.mapper.UserMapper;
 import org.ahmeteminsaglik.bookapp.model.User;
 import org.ahmeteminsaglik.bookapp.model.dto.LoginResponse;
 import org.ahmeteminsaglik.bookapp.model.dto.UserFriendDTO;
-import org.ahmeteminsaglik.bookapp.utility.CustomLog;
 import org.ahmeteminsaglik.bookapp.utility.exception.ApiRequestException;
 import org.ahmeteminsaglik.bookapp.utility.exception.response.InvalidUsernameOrPasswordException;
 import org.ahmeteminsaglik.bookapp.utility.result.DataResult;
@@ -32,7 +31,6 @@ import java.util.stream.Collectors;
 @RequestMapping("/users")
 @CrossOrigin
 public class UserController {
-    private static final CustomLog log = new CustomLog(UserController.class);
     private final UserService userService;
     private final ValidationSignUp validationSignUp = new ValidationSignUp();
     private final ValidationLoginInput validationLogin = new ValidationLoginInput();
@@ -134,7 +132,6 @@ public class UserController {
     @OwnerOnly
     public Result removeUserFollowerRelationshipUser(@PathVariable long userId, @PathVariable long followerUserId) {
         userService.removeUserFollowerRelationshipUser(userId, followerUserId);
-        log.info("Follower is removed :  " + followerUserId);
         userService.fixUserData();
         return new SuccessResult("Relationship is deleted");
     }
@@ -148,7 +145,6 @@ public class UserController {
                 .map(userMapper::toUserFriendDTO)
                 .collect(Collectors.toList());
         DataResult dataResult = new SuccessDataResult<>(userDTOList, "Recommended userDTO list is succesfully retrived");
-        log.info("Donecek deger : " + dataResult);
         return dataResult;
     }
 
@@ -185,7 +181,6 @@ public class UserController {
     public DataResult<Integer> getUserReadBookCount(@RequestParam long userId) {
         int count = bookService.getUserReadBookCount(userId);
         String msg = "User ID(" + userId + ") book count (" + count + ") is retrieved.";
-        log.info("Msg : " + msg);
         return new SuccessDataResult<>(count, msg);
     }
 }

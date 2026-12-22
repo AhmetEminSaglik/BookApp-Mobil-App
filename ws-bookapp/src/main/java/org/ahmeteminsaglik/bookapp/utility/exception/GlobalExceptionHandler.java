@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -29,24 +30,21 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidUsernameOrPasswordException.class)
     public ResponseEntity<ErrorDataResult<String>> handleExceptionInvalidUsernameOrPasswordException(InvalidUsernameOrPasswordException ex) {
-        log.error("Exception is handled: " + ex.getMessage());
-        ex.printStackTrace();
+        log.warn("Login failed: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorDataResult<>(ex.getMessage()));
     }
 
     @ExceptionHandler(UsernameNotFoundException.class)
     public ResponseEntity<ErrorDataResult<String>> handleExceptionUsernameNotFoundException(UsernameNotFoundException ex) {
-        log.error("Exception is handled: " + ex.getMessage());
-        ex.printStackTrace();
+        log.warn("Login failed: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorDataResult<>(ex.getMessage()));
     }
 
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ErrorDataResult<NullValue>> handleExceptionBadCredentialsException(BadCredentialsException ex) {
-        log.error("Exception is handled: " + ex.getMessage());
-        ex.printStackTrace();
+        log.warn("Login failed: {}", ex.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorDataResult<>(ex.getMessage()));
     }
@@ -65,8 +63,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorDataResult<NullValue>> handleException(Exception ex) {
-        log.error("Exception is handled: " + ex.getMessage());
-        ex.printStackTrace();
+        if (ex instanceof ErrorResponse response && response.getStatusCode().is4xxClientError()) {
+            log.warn("Invalid request: {}", ex.getMessage());
+        } else {
+            log.error("Unexpected error", ex);
+        }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorDataResult<>(ex.getMessage()));
     }

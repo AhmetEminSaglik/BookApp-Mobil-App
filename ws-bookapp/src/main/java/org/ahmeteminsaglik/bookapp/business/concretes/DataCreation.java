@@ -8,7 +8,6 @@ import org.ahmeteminsaglik.bookapp.business.abstracts.UserService;
 import org.ahmeteminsaglik.bookapp.model.Author;
 import org.ahmeteminsaglik.bookapp.model.Book;
 import org.ahmeteminsaglik.bookapp.model.User;
-import org.ahmeteminsaglik.bookapp.utility.CustomLog;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -18,7 +17,6 @@ import java.util.*;
 //public class InitialDataLoader implements CommandLineRunner {
 @Component
 public class DataCreation {
-    private static final CustomLog log = new CustomLog(DataCreation.class);
     @Autowired
     BookService bookService;
     @Autowired

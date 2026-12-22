@@ -5,7 +5,8 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.ahmeteminsaglik.bookapp.model.*;
-import org.ahmeteminsaglik.bookapp.utility.CustomLog;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestTemplate;
@@ -18,7 +19,7 @@ public class OpenLibraryFreeAPIData {
     private final static int startIndex = 52257;
     private final static ObjectMapper objectMapper = new ObjectMapper();
     //    String apiUrl = "https://openlibrary.org/works/12/ratings.json"; // API URL
-    private static final CustomLog log = new CustomLog(OpenLibraryFreeAPIData.class);
+    private static final Logger log = LoggerFactory.getLogger(OpenLibraryFreeAPIData.class);
     private static final List<Author> authorList = new ArrayList<>();
     private final String apiPrefixBook = "https://openlibrary.org/works/OL";
     private final String apiPrefixAuthor = "https://openlibrary.org/authors/";
@@ -58,10 +59,10 @@ public class OpenLibraryFreeAPIData {
         String bookImgJson;
 
         List<String> urlIndexList = getBookUrlIndexList();
+        log.info("Loading {} books from Open Library", urlIndexList.size());
         for (int i = 0; i < urlIndexList.size(); i++) {
             try {
                 int processUrlIndex = Integer.parseInt(urlIndexList.get(i));
-                log.info((i + 1) + "-) [" + bookList.size() + "/" + urlIndexList.size() + "] Processing Index : " + (processUrlIndex));
                 bookUrl = demoMain.createBookUrl(processUrlIndex);
                 bookRatingUrl = demoMain.createBookRatingUrl(processUrlIndex);
                 bookReadDataUrl = demoMain.createBookReadDataUrl(processUrlIndex);
@@ -95,15 +96,11 @@ public class OpenLibraryFreeAPIData {
                 Author author = demoMain.createAuthorFromAPIData(authorOL);
                 addBookToAuthorKeyMap(book, author);
                 bookList.add(book);
-                log.info("[->] SUCCESSFUL: " + i);
             } catch (Exception e) {
-                log.info("[->] FAILED: " + i + " --> " + e.getMessage());
+                log.warn("Book {} is skipped: {}", urlIndexList.get(i), e.getMessage());
             }
         }
-        log.info("BookList size : " + bookList.size());
-        for (Book book : bookList) {
-            log.info("point : " + book.getPoint() + "title : " + book.getName() + " / img : " + book.getImgUrl());
-        }
+        log.info("{} of {} books are loaded from Open Library", bookList.size(), urlIndexList.size());
     }
 
     private List<String> getBookUrlIndexList() {
@@ -117,7 +114,7 @@ public class OpenLibraryFreeAPIData {
                 list.add(line);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Book index list could not be read", e);
         }
         return list;
         /*
@@ -241,19 +238,16 @@ public class OpenLibraryFreeAPIData {
             try {
                 thumbnailUrl = bookNode.get("thumbnail_url").asText();
             } catch (Exception e) {
-                log.error("Error occured; " + e.getMessage());
-                throw new Exception();
+                throw new Exception("Cover image is missing");
             }
             String previewUrl = bookNode.get("preview_url").asText();
             if (thumbnailUrl != null && !thumbnailUrl.isEmpty()) {
                 bookOL.setImgUrl(thumbnailUrl);
             } else if (previewUrl != null && !previewUrl.isEmpty()) {
                 bookOL.setImgUrl(previewUrl);
-            } else {
-                log.info("Could not find any img url.");
             }
         } catch (JsonProcessingException e) {
-            log.error("BookOL parse has been failed : " + e.getMessage());
+            log.warn("Cover data of book {} could not be parsed: {}", bookOL.getWebUrl(), e.getMessage());
         }
         return bookOL;
     }
@@ -306,7 +300,7 @@ public class OpenLibraryFreeAPIData {
         if (response.getStatusCode().is2xxSuccessful()) {
             return response.getBody();
         } else {
-            log.error("Error occured, FreeApi Response Failed");
+            log.warn("Open Library returned {} for {}", response.getStatusCode(), apiUrl);
         }
         return "";
     }
