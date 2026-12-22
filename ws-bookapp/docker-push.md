@@ -14,6 +14,6 @@ docker push ahmeteminsaglik/ws-bookapp:1.0
 
 ## Sunucuda
 
-Kurulum adımları ana [README](../README.md) dosyasındaki "Server setup" bölümünde.
+Kurulum adımları [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md) dosyasında.
 
 Compose dosyasını eskisiyle aynı klasörde tut. Volume adları klasör adından gelir, klasör değişirse veritabanı boş açılır. `neo4j` imajını da çekmemek için servis adlarını yaz, yoksa veritabanı sürümü fark etmeden yükselebilir.
