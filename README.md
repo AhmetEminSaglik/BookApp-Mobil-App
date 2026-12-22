@@ -94,17 +94,14 @@ Workflow will be added later.
 git clone  https://github.com/AhmetEminSaglik/BookAppDemo.git
 ```
 2-) After successfully cloning the project, go into the cloned project's folder
-* Open with IntelliJ Idea  ```neo4j-social-media``` folder
-* Note: 30 books data is requested first while launching the first time  from the OpenLibrary like following output:
+* Open with IntelliJ Idea  ```ws-bookapp``` folder
+* Note: The database is empty at first. The ```/data-creation``` request loads the books from Open Library and writes lines like these to the log (time and thread columns are left out):
 
-><br>---AES-DEV.-MODE---> :1-) [0/30] Processing Index : 1 
-><br>---AES-DEV.-MODE---> :[->] SUCCESSFUL: 0
-><br>---AES-DEV.-MODE---> :2-) [1/30] Processing Index : 2
-><br>---AES-DEV.-MODE---> :[->] SUCCESSFUL: 1
-><br>---AES-DEV.-MODE---> :3-) [2/30] Processing Index : 3
-><br>---AES-DEV.-MODE---> :[->] SUCCESSFUL: 2
-><br>...
-
+```
+INFO  OpenLibraryFreeAPIData : Loading 18 books from Open Library
+WARN  OpenLibraryFreeAPIData : Book 45876 is skipped: Cover image is missing
+INFO  OpenLibraryFreeAPIData : 17 of 18 books are loaded from Open Library
+```
 
 * Open with Android Studio ```FlutterBookApp``` folder
 
@@ -154,18 +151,21 @@ Point the server's nginx to ```http://127.0.0.1:3100```. The frontend container 
 
 3-) Only for an empty database, load the books and demo users about 30 seconds after the start. The books come from Open Library, so the server needs internet access.
 ```
-KEY=$(grep '^API_KEY=' .env | cut -d= -f2-)
-curl -H "X-API-KEY: $KEY" http://localhost:3100/data-creation
+BOOKAPP_API_KEY=$(grep '^API_KEY=' .env | cut -d= -f2-)
+curl -H "X-API-KEY: $BOOKAPP_API_KEY" http://localhost:3100/data-creation
 ```
-It runs in the background and takes about a minute. If the page still shows no books, wait 5 minutes and refresh, because browsers keep the old list that long.
+The first line reads the key from ```.env```, so run it in the folder that has this file. The variable lasts until you close the terminal.
 
-4-) Recalculate the totals, in this order. Author points use the book points, so books come first. These requests are safe to repeat, and the totals do not update by themselves when someone rates a book or follows a reader.
+The loading runs in the background and takes about a minute. If the page still shows no books, wait 5 minutes and refresh, because browsers keep the old list that long.
+
+4-) Recalculate the totals, in this order. Author points use the book points, so books come first. These requests are safe to repeat, and the totals do not update by themselves when someone rates a book or follows a reader. Run them in the folder that has the ```.env``` file, while the containers are running.
 ```
-curl -i -H "X-API-KEY: $KEY" http://localhost:3100/users/fix
-curl -i -H "X-API-KEY: $KEY" http://localhost:3100/books/fix
-curl -i -H "X-API-KEY: $KEY" http://localhost:3100/authors/fix
+BOOKAPP_API_KEY=$(grep '^API_KEY=' .env | cut -d= -f2-)
+curl -i -H "X-API-KEY: $BOOKAPP_API_KEY" http://localhost:3100/users/fix
+curl -i -H "X-API-KEY: $BOOKAPP_API_KEY" http://localhost:3100/books/fix
+curl -i -H "X-API-KEY: $BOOKAPP_API_KEY" http://localhost:3100/authors/fix
 ```
-Each one returns ```200``` with an empty body.
+Each one returns ```200``` with an empty body. ```401``` or ```403``` means the key is missing or wrong. ```502``` means the backend is still starting, so wait a little and try again.
 
 To start again from zero, run ```docker compose down -v```. **This deletes the whole database**, so repeat steps 2 to 4 after it.
 
