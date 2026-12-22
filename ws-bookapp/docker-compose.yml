@@ -28,6 +28,14 @@ services:
   bookapp:
     image: ahmeteminsaglik/ws-bookapp:1.0
     container_name: ws-bookapp
+    # Waits until Neo4j accepts connections. depends_on only sets the order and is ignored when the server reboots.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        echo "Waiting for neo4j-db:7687"
+        until (</dev/tcp/neo4j-db/7687) 2>/dev/null; do sleep 2; done
+        exec java -jar bookapp.jar
     environment:
       - DB_USERNAME=${DB_USERNAME:?}
       - DB_PASSWORD=${DB_PASSWORD:?}
